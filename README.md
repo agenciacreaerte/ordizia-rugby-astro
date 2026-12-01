@@ -17,6 +17,16 @@ npm run build           # typecheck + web/dist + admin/dist
 
 Los dos Workers comparten la D1 y el R2 locales (`--persist-to .wrangler/state`). El modo de desarrollo de Access (`ACCESS_DEV_EMAIL`) solo funciona con `ENVIRONMENT=local` y host `localhost`/`127.0.0.1`.
 
+## Web pública estática (L3)
+
+```
+npm run dev:api         # en otra terminal
+npm run content         # GET /api/export → web/.content/content.json y medios → web/public/media/ (bloquea si no hay noticias)
+npm run build -w web    # astro build → web/dist + scripts/check-dist.mjs
+```
+
+`check-dist` comprueba que las 13 rutas públicas y cada noticia tienen un solo `<h1>`, canonical sin barra final y JSON-LD válido; también `404.html` (noindex), que `sitemap.xml` está completo, que no hay scripts en línea (la CSP de Plesk es `script-src 'self'`) y que no hay enlaces internos rotos. En L3 solo se genera el español: los componentes reciben `lang` y en L4 se añadirá `src/pages/[lang]/`. Los formularios validan en el navegador, pero el envío se conecta en L6. El directo toma la URL del build y el sondeo llega en L7. Capturas comparativas: `docs/capturas-l3/`.
+
 ## Importar el contenido de Supabase (local)
 
 ```

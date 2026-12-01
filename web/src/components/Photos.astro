@@ -1,0 +1,92 @@
+---
+// Photos.tsx: categorías y fotos en el HTML; un <script> cambia de categoría y abre el visor (sin React ni peticiones).
+import Icon from './Icon.astro';
+import { safeWebUrl } from '../../../shared/safeUrls';
+import { categories, photos } from '../lib/content';
+const PLACEHOLDER = '/assets/club-placeholder.svg';
+const grouped = categories.map(category => ({ category, items: photos.filter(photo => photo.category_id === category.id) }));
+---
+<div class="py-20 bg-gray-50 min-h-screen" data-gallery>
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-12">
+      <span class="text-ordizia-red font-bold tracking-widest uppercase text-sm mb-2 block">Multimedia</span>
+      <h1 class="font-display text-4xl md:text-5xl font-bold text-ordizia-dark uppercase leading-none">Galería de <span class="text-ordizia-blue">Fotos</span></h1>
+      <div class="mt-4 flex flex-col items-center" data-category-header hidden>
+        <button type="button" class="flex items-center text-ordizia-red font-bold uppercase text-xs hover:underline mb-2 transition-all" data-back><Icon name="arrow-left" size={16} class="mr-1" /> Volver a categorías</button>
+        <h2 class="text-xl font-bold text-gray-700" data-category-title></h2>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8" data-categories>
+      {grouped.map(({ category }) => <button type="button" data-open={category.id} data-title={category.title} class="group text-left bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 cursor-pointer flex flex-col border border-gray-100">
+        <div class="aspect-[16/9] relative overflow-hidden w-full">
+          <img src={safeWebUrl(category.featured_image) || PLACEHOLDER} loading="lazy" width="800" height="450" alt={category.title} class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+          <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors"></div>
+          <div class="absolute bottom-4 right-4 bg-white/90 p-2 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity transform translate-y-2 group-hover:translate-y-0"><Icon name="layout-grid" size={20} class="text-ordizia-red" /></div>
+        </div>
+        <div class="p-6">
+          <h2 class="font-display text-2xl font-bold text-gray-800 uppercase mb-2 group-hover:text-ordizia-red transition-colors">{category.title}</h2>
+          <p class="text-gray-500 text-sm line-clamp-2">{category.description || 'Explora las mejores fotos de esta sección.'}</p>
+        </div>
+      </button>)}
+      {categories.length === 0 && <div class="col-span-full text-center py-20 text-gray-500">No hay categorías creadas todavía.</div>}
+    </div>
+    {grouped.map(({ category, items }) => <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6" data-photos={category.id} hidden>
+      {items.map(photo => <button type="button" aria-label={`Ampliar ${photo.title || 'foto'}`} data-photo={safeWebUrl(photo.url)} data-title={photo.title} class="aspect-square bg-gray-200 rounded-lg overflow-hidden group relative cursor-pointer shadow-sm hover:shadow-xl transition-all duration-300">
+        <img src={safeWebUrl(photo.url)} alt={photo.title} loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+        <div class="absolute inset-0 bg-ordizia-dark/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-4 text-center backdrop-blur-sm">
+          <Icon name="zoom-in" size={24} class="text-white mb-2" />
+          <span class="text-white font-bold uppercase tracking-wider text-xs md:text-sm line-clamp-2">{photo.title}</span>
+        </div>
+      </button>)}
+      {items.length === 0 && <div class="col-span-full text-center py-20 text-gray-500 bg-white rounded-xl border border-dashed border-gray-300">Esta categoría no tiene fotos todavía.</div>}
+    </div>)}
+  </div>
+  <div role="dialog" aria-modal="true" aria-label="Foto ampliada" class="on-dark fixed inset-0 z-[60] bg-black/95 flex items-center justify-center p-4" data-lightbox hidden>
+    <button type="button" aria-label="Cerrar foto" class="absolute top-4 right-4 text-white hover:text-ordizia-red transition-colors z-[70]" data-close><span class="text-5xl">&times;</span></button>
+    <div class="max-w-5xl w-full max-h-[90vh] flex flex-col items-center" data-lightbox-body>
+      <img alt="" class="max-w-full max-h-[80vh] object-contain rounded-sm shadow-2xl" data-lightbox-image />
+      <p class="text-white mt-4 font-display text-2xl uppercase tracking-wide" data-lightbox-title></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-gallery]');
+  if (root) {
+    const list = root.querySelector<HTMLElement>('[data-categories]')!;
+    const header = root.querySelector<HTMLElement>('[data-category-header]')!;
+    const title = root.querySelector<HTMLElement>('[data-category-title]')!;
+    const lightbox = root.querySelector<HTMLElement>('[data-lightbox]')!;
+    const image = root.querySelector<HTMLImageElement>('[data-lightbox-image]')!;
+    const caption = root.querySelector<HTMLElement>('[data-lightbox-title]')!;
+    const close = root.querySelector<HTMLButtonElement>('[data-close]')!;
+    let previous: HTMLElement | null = null;
+    const show = (id: string | null) => {
+      list.hidden = id !== null;
+      header.hidden = id === null;
+      for (const grid of root.querySelectorAll<HTMLElement>('[data-photos]')) grid.hidden = grid.dataset.photos !== id;
+    };
+    const closeLightbox = () => { lightbox.hidden = true; document.body.style.overflow = ''; previous?.focus(); };
+    root.addEventListener('click', event => {
+      const target = event.target as HTMLElement;
+      const category = target.closest<HTMLElement>('[data-open]');
+      if (category) { title.textContent = category.dataset.title ?? ''; show(category.dataset.open!); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (target.closest('[data-back]')) { show(null); return; }
+      const photo = target.closest<HTMLElement>('[data-photo]');
+      if (photo) {
+        previous = photo;
+        image.src = photo.dataset.photo!; image.alt = photo.dataset.title ?? '';
+        caption.textContent = photo.dataset.title ?? '';
+        lightbox.setAttribute('aria-label', photo.dataset.title || 'Foto ampliada');
+        lightbox.hidden = false; document.body.style.overflow = 'hidden'; close.focus();
+        return;
+      }
+      if (!lightbox.hidden && (target.closest('[data-close]') || !target.closest('[data-lightbox-body]'))) closeLightbox();
+    });
+    document.addEventListener('keydown', event => {
+      if (lightbox.hidden) return;
+      if (event.key === 'Escape') closeLightbox();
+      if (event.key === 'Tab') { event.preventDefault(); close.focus(); }
+    });
+  }
+</script>

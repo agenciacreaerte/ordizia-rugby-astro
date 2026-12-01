@@ -1,0 +1,43 @@
+---
+// VisibleVideo.tsx: el vídeo no carga hasta que entra en pantalla; se pausa fuera de ella, con «reducir movimiento» o ahorro de datos.
+// Con src y srcMobile elige la fuente por anchura (max-width: 767px), como Hero.tsx y VideoBanner.tsx.
+interface Props { src: string; srcMobile?: string; class?: string; label: string; poster?: string }
+const { src, srcMobile, class: className, label, poster = '/assets/club-logo.png' } = Astro.props;
+---
+<div class={className} data-visible-video data-src={src} data-src-mobile={srcMobile || src}>
+  <video class="w-full h-full object-cover block" muted loop playsinline preload="none" poster={poster} aria-label={label}></video>
+</div>
+
+<script>
+  const mobile = window.matchMedia('(max-width: 767px)');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  for (const container of document.querySelectorAll<HTMLElement>('[data-visible-video]')) {
+    const video = container.querySelector('video')!;
+    let visible = false;
+    let observer: IntersectionObserver | undefined;
+    const source = () => (mobile.matches ? container.dataset.srcMobile : container.dataset.src)!;
+    const update = () => {
+      if (visible && !reduced.matches && document.visibilityState === 'visible') void video.play().catch(() => {});
+      else video.pause();
+    };
+    const setup = () => {
+      observer?.disconnect();
+      visible = false;
+      video.pause();
+      if (reduced.matches || saveData || !('IntersectionObserver' in window)) return;
+      observer = new IntersectionObserver(entries => {
+        visible = entries[0].isIntersecting;
+        if (visible && video.getAttribute('src') !== source()) video.src = source();
+        update();
+      }, { threshold: 0.01 });
+      observer.observe(container);
+    };
+    // Si el vídeo falla se queda el póster (Hero.tsx mostraba la imagen de respaldo).
+    video.addEventListener('error', () => { observer?.disconnect(); video.removeAttribute('src'); video.load(); });
+    reduced.addEventListener('change', setup);
+    mobile.addEventListener('change', () => { if (video.getAttribute('src')) { video.src = source(); update(); } });
+    document.addEventListener('visibilitychange', update);
+    setup();
+  }
+</script>

@@ -1,0 +1,11 @@
+---
+// COOKIES. Solo español en L3; L4 reutiliza los mismos componentes en src/pages/[lang]/.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Cookies from '../components/legal/Cookies.astro';
+import { pageMeta } from '../lib/meta';
+import { DEFAULT_LANG } from '../lib/i18n';
+const lang = DEFAULT_LANG;
+---
+<BaseLayout lang={lang} page="COOKIES" metadata={pageMeta('COOKIES')}>
+  <Cookies lang={lang} />
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+// Analytics.tsx: Google Analytics solo tras aceptar; sin ID válido no se genera nada (hoy el ID está vacío).
+interface Props { measurementId: string }
+const { measurementId } = Astro.props;
+const enabled = /^G-[A-Z0-9]{4,20}$/.test(measurementId);
+---
+{enabled && <>
+  <aside aria-label="Preferencias de analítica" class="fixed bottom-4 inset-x-4 z-50 max-w-xl mx-auto bg-white rounded-xl border border-gray-200 p-5 shadow-xl" data-analytics={measurementId} hidden>
+    <p class="text-sm text-gray-700">Podemos usar Google Analytics para conocer el uso de la web. Puedes aceptar o rechazar la analítica y cambiar tu elección en la política de cookies.</p>
+    <div class="flex flex-wrap gap-3 mt-4">
+      <button type="button" data-choice="denied" class="px-4 py-2 border rounded-lg font-bold">Rechazar</button>
+      <button type="button" data-choice="granted" class="px-4 py-2 bg-ordizia-red hover:bg-red-700 text-white rounded-lg font-bold">Aceptar analítica</button>
+      <a href="/cookies" class="px-4 py-2 underline">Política de cookies</a>
+    </div>
+  </aside>
+  <script>
+    const panel = document.querySelector<HTMLElement>('[data-analytics]');
+    if (panel) {
+      const id = panel.dataset.analytics!;
+      const key = 'ordizia_analytics_consent';
+      const w = window as unknown as Record<string, any>;
+      let consent: string | null = null;
+      try { consent = localStorage.getItem(key); } catch { /* sin almacenamiento: se pregunta en cada visita */ }
+      const load = () => {
+        w[`ga-disable-${id}`] = false;
+        w.dataLayer ||= [];
+        w.gtag ||= function () { w.dataLayer.push(arguments); };
+        w.gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+        w.gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+        w.gtag('js', new Date());
+        w.gtag('config', id);
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
+        document.head.appendChild(script);
+      };
+      if (consent === 'granted') load();
+      else { w[`ga-disable-${id}`] = true; if (consent !== 'denied') panel.hidden = false; }
+      panel.addEventListener('click', event => {
+        const choice = (event.target as HTMLElement).closest<HTMLElement>('[data-choice]')?.dataset.choice;
+        if (!choice) return;
+        try { localStorage.setItem(key, choice); } catch { /* se mantiene en memoria */ }
+        panel.hidden = true;
+        if (choice === 'granted' && consent !== 'granted') load();
+        if (choice === 'denied') { w[`ga-disable-${id}`] = true; w.gtag?.('consent', 'update', { analytics_storage: 'denied' }); }
+        consent = choice;
+      });
+      window.addEventListener('ordizia-analytics-preferences', () => { panel.hidden = false; });
+    }
+  </script>
+</>}

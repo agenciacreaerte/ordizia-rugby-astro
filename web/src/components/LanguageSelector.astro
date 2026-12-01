@@ -1,0 +1,16 @@
+---
+// Mismo aspecto que LanguageSelector.tsx. L3 solo genera español: EU y EN se muestran sin enlace hasta L4 (rutas /eu y /en, plan §8).
+import Icon from './Icon.astro';
+import type { Language } from '../lib/i18n';
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const languages: Language[] = ['es', 'eu', 'en'];
+---
+<div class="flex items-center space-x-2 bg-black/20 backdrop-blur-sm rounded-full px-2 py-1 border border-white/10">
+  <Icon name="globe" size={14} class="text-gray-300 ml-1" />
+  <div class="flex text-xs font-bold uppercase">
+    {languages.map(code => code === lang
+      ? <span lang={code} aria-current="true" class="px-2 py-1 rounded-full bg-ordizia-red text-white">{code}</span>
+      : <span lang={code} aria-disabled="true" class="px-2 py-1 rounded-full text-gray-300">{code}</span>)}
+  </div>
+</div>

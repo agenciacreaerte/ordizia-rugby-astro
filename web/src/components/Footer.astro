@@ -1,0 +1,67 @@
+---
+// Footer.tsx con los datos de pages_content.footer resueltos en el build.
+import Icon from './Icon.astro';
+import { pagePaths } from '../../../shared/routes';
+import { safeWebUrl } from '../../../shared/safeUrls';
+import { pageContent } from '../lib/content';
+import { translator, type Language } from '../lib/i18n';
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const t = translator(lang);
+const data = pageContent('footer');
+// Mismo respaldo que Footer.tsx: field[idioma] || field.es || texto por defecto.
+const getText = (field: any, fallback: string) => (field && (field[lang] || field.es)) || fallback;
+const description = getText(data?.description, t('footer.description'));
+const address = getText(data?.contact?.address, 'Altamira Estadioa, Barrio Altamira, 20240 Ordizia, Gipuzkoa');
+const phone: string = data?.contact?.phone || '';
+const email: string = data?.contact?.email || 'info@ordiziarugby.eus';
+const social = (['facebook', 'twitter', 'instagram'] as const).map(name => ({ name, url: safeWebUrl(data?.social?.[name], false) })).filter(item => item.url);
+const heading = 'font-display text-2xl font-bold mb-4 md:mb-6 text-ordizia-red uppercase';
+const list = 'space-y-3 text-gray-400 text-sm md:text-base flex flex-col items-center md:items-start';
+const link = 'hover:text-white transition-colors';
+---
+<footer class="on-dark bg-ordizia-dark text-white pt-12 md:pt-16 pb-8 border-t-4 border-ordizia-blue">
+  <div class="container mx-auto px-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 mb-12">
+      <div class="text-center md:text-left">
+        <h2 class={heading}>Ordizia Rugby Elkartea</h2>
+        <p class="text-gray-400 mb-6 leading-relaxed text-sm md:text-base">{description}</p>
+        {social.length > 0 && <div class="flex space-x-4 justify-center md:justify-start">
+          {social.map(item => <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label="Red social del club" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-ordizia-blue transition-colors"><Icon name={item.name} size={20} /></a>)}
+        </div>}
+      </div>
+      <div class="text-center md:text-left">
+        <h2 class={heading}>{t('footer.quick_links')}</h2>
+        <ul class={list}>
+          <li><a href={pagePaths.HISTORY} class={link}>{t('nav.history')}</a></li>
+          <li><a href={pagePaths.STADIUM} class={link}>{t('nav.stadium')}</a></li>
+          <li><a href="https://clubshop.macron.com/deportesapalategui/ordizia-rugby" target="_blank" rel="noopener noreferrer" class={link}>{t('footer.official_store')}</a></li>
+          <li><a href={pagePaths.MEMBERSHIP} class={link}>{t('nav.membership')}</a></li>
+          <li><a href={pagePaths.SPONSORS} class={link}>{t('nav.sponsors')}</a></li>
+        </ul>
+      </div>
+      <div class="text-center md:text-left">
+        <h2 class={heading}>{t('footer.legal')}</h2>
+        <ul class={list}>
+          <li><a href={pagePaths.LEGAL} class={link}>{t('footer.legal_notice')}</a></li>
+          <li><a href={pagePaths.PRIVACY} class={link}>{t('footer.privacy')}</a></li>
+          <li><a href={pagePaths.COOKIES} class={link}>{t('footer.cookies')}</a></li>
+          <li><a href={pagePaths.BYLAWS} class={link}>{t('footer.bylaws')}</a></li>
+        </ul>
+      </div>
+      <div class="text-center md:text-left">
+        <h2 class={heading}>{t('footer.contact')}</h2>
+        <ul class="space-y-4 text-gray-400 text-sm md:text-base flex flex-col items-center md:items-start">
+          <li class="flex items-start space-x-3 text-left"><Icon name="map-pin" size={18} class="text-ordizia-blue mt-1 shrink-0" /><span>{address}</span></li>
+          <li class="flex items-center space-x-3"><Icon name="phone" size={18} class="text-ordizia-blue shrink-0" />{phone ? <a href={`tel:${phone.replace(/[^+0-9]/g, '')}`} class={link}>{phone}</a> : <span>Teléfono pendiente de confirmar</span>}</li>
+          <li class="flex items-center space-x-3"><Icon name="mail" size={18} class="text-ordizia-blue shrink-0" /><a href={`mailto:${email}`} class={link}>{email}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-gray-400 text-xs md:text-sm">
+      <p class="text-center md:text-left">&copy; {new Date().getFullYear()} Ordizia Rugby Elkartea. {t('footer.rights')}</p>
+      <a href="/admin" rel="nofollow" class="flex items-center space-x-1 hover:text-ordizia-red transition-colors mt-4 md:mt-0"><Icon name="lock" size={12} /><span>{t('footer.admin_access')}</span></a>
+    </div>
+  </div>
+</footer>

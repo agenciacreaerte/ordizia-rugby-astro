@@ -1,0 +1,11 @@
+---
+// PRIVACY. Solo español en L3; L4 reutiliza los mismos componentes en src/pages/[lang]/.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Privacy from '../components/legal/Privacy.astro';
+import { pageMeta } from '../lib/meta';
+import { DEFAULT_LANG } from '../lib/i18n';
+const lang = DEFAULT_LANG;
+---
+<BaseLayout lang={lang} page="PRIVACY" metadata={pageMeta('PRIVACY')}>
+  <Privacy lang={lang} />
+</BaseLayout>

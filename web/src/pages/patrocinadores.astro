@@ -1,0 +1,11 @@
+---
+// SPONSORS. Solo español en L3; L4 reutiliza los mismos componentes en src/pages/[lang]/.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sponsors from '../components/Sponsors.astro';
+import { pageMeta } from '../lib/meta';
+import { DEFAULT_LANG } from '../lib/i18n';
+const lang = DEFAULT_LANG;
+---
+<BaseLayout lang={lang} page="SPONSORS" metadata={pageMeta('SPONSORS')}>
+  <section><h1 class="font-display text-5xl text-center pt-16 px-4 leading-none">Patrocinadores de Ordizia Rugby</h1><Sponsors lang={lang} /></section>
+</BaseLayout>

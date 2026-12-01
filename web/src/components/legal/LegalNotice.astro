@@ -1,0 +1,23 @@
+---
+// legal/LegalNotice.tsx
+import LegalLayout from './LegalLayout.astro';
+import { translator, type Language } from '../../lib/i18n';
+interface Props { lang: Language }
+const t = translator(Astro.props.lang);
+---
+<LegalLayout title={t('legal.legal_title')} border="border-gray-800">
+  <h2>1. Datos Identificativos</h2>
+  <p>En cumplimiento con el deber de información recogido en artículo 10 de la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la Información y del Comercio Electrónico, a continuación se reflejan los siguientes datos:</p>
+  <ul class="list-none pl-0 space-y-1">
+    <li class="pl-0"><strong>Titular:</strong> ORDIZIA RUGBY ELKARTEA</li>
+    <li class="pl-0"><strong>NIF:</strong> pendiente de confirmación por el club.</li>
+    <li class="pl-0"><strong>Domicilio social:</strong> Altamira Estadioa, Barrio Altamira, 20240 Ordizia, Gipuzkoa</li>
+    <li class="pl-0"><strong>Correo electrónico:</strong> info@ordiziarugby.eus</li>
+  </ul>
+  <h2>2. Usuarios</h2>
+  <p>El acceso y/o uso de este portal de ORDIZIA RUGBY ELKARTEA atribuye la condición de USUARIO, que acepta, desde dicho acceso y/o uso, las Condiciones Generales de Uso aquí reflejadas.</p>
+  <h2>3. Uso del Portal</h2>
+  <p>ordiziarugby.eus proporciona el acceso a multitud de informaciones, servicios, programas o datos (en adelante, "los contenidos") en Internet pertenecientes a ORDIZIA RUGBY ELKARTEA a los que el USUARIO pueda tener acceso. El USUARIO asume la responsabilidad del uso del portal.</p>
+  <h2>4. Propiedad Intelectual e Industrial</h2>
+  <p>ORDIZIA RUGBY ELKARTEA por sí o como cesionaria, es titular de todos los derechos de propiedad intelectual e industrial de su página web, así como de los elementos contenidos en la misma (a título enunciativo, imágenes, sonido, audio, vídeo, software o textos; marcas o logotipos, combinaciones de colores, estructura y diseño, etc.). Todos los derechos reservados.</p>
+</LegalLayout>

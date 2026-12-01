@@ -5,3 +5,5 @@ dist/
 .dev.vars
 .env*
 .import/
+web/.content/
+web/public/media/

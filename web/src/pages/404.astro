@@ -1,0 +1,13 @@
+---
+// Página no encontrada (App.tsx), noindex y sin canonical.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { metadataForRoute } from '../../../shared/seo';
+import { DEFAULT_LANG } from '../lib/i18n';
+---
+<BaseLayout lang={DEFAULT_LANG} metadata={metadataForRoute({ page: 'HOME', notFound: true })}>
+  <section class="container mx-auto px-4 py-20">
+    <h1 class="font-display text-5xl leading-none">Página no encontrada</h1>
+    <p class="my-6">La página solicitada no está disponible.</p>
+    <a href="/" class="text-ordizia-blue underline">Volver al inicio</a>
+  </section>
+</BaseLayout>

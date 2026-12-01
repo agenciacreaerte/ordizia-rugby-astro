@@ -1,5 +1,6 @@
 import { ApiError, fail, json } from '../../shared/http';
 import { readMedia } from './media';
+import { exportContent } from './export';
 
 export interface Env { DB: D1Database; MEDIA: R2Bucket; ENVIRONMENT: string }
 
@@ -16,6 +17,7 @@ export default {
     try {
       const path = new URL(request.url).pathname;
       if (path === '/api/live' && request.method === 'GET') return await live(env);
+      if (path === '/api/export' && request.method === 'GET') return await exportContent(env);
       if (path.startsWith('/media/')) return await readMedia(request, env, ctx);
       return fail(404, 'not_found');
     } catch (error) {

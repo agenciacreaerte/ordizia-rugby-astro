@@ -1,0 +1,68 @@
+---
+// NewsDetail.tsx: ficha de noticia. El HTML del CMS se sanea en el build con shared/sanitizeHtml.
+import Icon from './Icon.astro';
+import { pagePaths } from '../../../shared/routes';
+import { safeWebUrl } from '../../../shared/safeUrls';
+import { sanitizeArticleHtml } from '../../../shared/sanitizeHtml';
+import { SITE_URL } from '../../../shared/seo';
+import type { NewsItem } from '../lib/content';
+import { dateLocale, isHtml, text, type Language } from '../lib/i18n';
+
+interface Props { lang: Language; item: NewsItem }
+const { lang, item } = Astro.props;
+const title = text(item.title, lang);
+const summary = text(item.summary, lang);
+const content = text(item.content, lang);
+const shareUrl = encodeURIComponent(`${SITE_URL}${pagePaths.NEWS}/${item.id}`);
+const valid = !Number.isNaN(Date.parse(item.date));
+const share = [
+  { name: 'Facebook', icon: 'facebook', color: 'bg-[#1877F2]', href: `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}` },
+  { name: 'Twitter', icon: 'twitter', color: 'bg-[#1DA1F2]', href: `https://twitter.com/intent/tweet?url=${shareUrl}&text=${encodeURIComponent(title)}` },
+  { name: 'LinkedIn', icon: 'linkedin', color: 'bg-[#0A66C2]', href: `https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}` },
+];
+---
+<article class="bg-white min-h-screen pb-20">
+  <div class="on-dark relative h-[50vh] min-h-[400px] w-full">
+    <div class="absolute inset-0">
+      <img src={safeWebUrl(item.image) || '/assets/club-placeholder.svg'} data-fallback="/assets/club-placeholder.svg" alt={title} width="1200" height="630" fetchpriority="high" class="w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-t from-ordizia-dark via-ordizia-dark/50 to-transparent"></div>
+    </div>
+    <div class="absolute bottom-0 left-0 w-full p-4 md:p-12 z-10">
+      <div class="container mx-auto max-w-4xl">
+        <a href={pagePaths.NEWS} class="text-white/80 hover:text-white inline-flex items-center mb-6 transition-colors text-sm uppercase font-bold tracking-widest group">
+          <span class="bg-white/10 p-2 rounded-full mr-3 group-hover:bg-ordizia-red transition-colors"><Icon name="arrow-left" size={20} /></span>
+          Volver a Noticias
+        </a>
+        <div class="flex flex-wrap items-center gap-4 text-white/90 text-sm font-medium mb-4">
+          <span class="bg-ordizia-red px-3 py-1 rounded text-white text-xs font-bold uppercase tracking-wider">Actualidad</span>
+          {valid && <div class="flex items-center"><Icon name="calendar" size={16} class="mr-2" /><time datetime={item.date}>{new Date(item.date).toLocaleDateString(dateLocale(lang, true), { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}</time></div>}
+          <div class="hidden md:flex items-center">
+            <div class="w-1 h-1 bg-white/50 rounded-full mx-3"></div>
+            <Icon name="user" size={16} class="mr-2" /><span>Prensa Ordizia</span>
+          </div>
+        </div>
+        <h1 class="font-display text-4xl md:text-6xl font-bold text-white leading-[1.1] mb-4 drop-shadow-lg">{title}</h1>
+      </div>
+    </div>
+  </div>
+  <div class="container mx-auto px-4 py-12 max-w-4xl">
+    <div class="flex flex-col lg:flex-row gap-12">
+      <div class="flex-1 min-w-0">
+        <p class="text-xl md:text-2xl text-gray-600 font-light leading-relaxed mb-8 border-l-4 border-ordizia-red pl-6 italic">{summary}</p>
+        <div class="prose prose-lg text-gray-800 leading-8 max-w-none prose-a:text-ordizia-blue prose-img:rounded-lg">
+          {isHtml(content)
+            ? <div set:html={sanitizeArticleHtml(content)} />
+            : content.split('\n').map(paragraph => <p class="mb-4">{paragraph}</p>)}
+        </div>
+      </div>
+      <div class="w-full lg:w-64 shrink-0 space-y-8">
+        <div class="bg-gray-50 p-6 rounded-xl border border-gray-100 sticky top-24">
+          <h2 class="font-display text-xl font-bold text-gray-800 mb-4 flex items-center uppercase"><Icon name="share-2" size={20} class="mr-2 text-ordizia-blue" />Compartir</h2>
+          <div class="flex flex-col space-y-3">
+            {share.map(item => <a href={item.href} target="_blank" rel="noopener noreferrer" class={`flex items-center justify-center w-full py-2 ${item.color} text-white rounded-lg hover:opacity-90 transition-opacity`}><Icon name={item.icon} size={18} class="mr-2" /> {item.name}</a>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</article>

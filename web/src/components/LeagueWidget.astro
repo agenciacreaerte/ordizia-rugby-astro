@@ -1,0 +1,69 @@
+---
+// LeagueWidget.tsx: clasificación y resultados de la federación en iframe, con pestañas por <script>.
+import Icon from './Icon.astro';
+const RESULTS_URL = 'https://resultadosrugby.isquad.es/competicion.php?id_superficie=1&seleccion=0&id_temp=2526&id_territorial=9999&id_ambito=0';
+const STANDINGS_URL = 'https://resultadosrugby.isquad.es/clasificacion.php?seleccion=0&id=919&id_ambito=0&id_territorial=9999&id_superficie=1';
+const tabs = [
+  { key: 'standings', label: 'Clasificación', icon: 'trophy', active: 'bg-ordizia-blue', url: STANDINGS_URL, title: 'Clasificación División de Honor' },
+  { key: 'results', label: 'Resultados', icon: 'calendar', active: 'bg-ordizia-red', url: RESULTS_URL, title: 'Resultados División de Honor' },
+];
+const tabBase = 'flex-1 md:flex-none flex items-center justify-center space-x-2 px-3 py-2 md:px-8 md:py-3 rounded-lg md:rounded-full font-display text-sm md:text-lg font-bold uppercase tracking-wide transition-all';
+---
+<div class="bg-white border-b border-gray-200 shadow-sm relative z-10 -mt-2 rounded-t-3xl md:mt-0 md:rounded-none" data-league>
+  <div class="container mx-auto px-0 md:px-4 py-8 md:py-12">
+    <div class="flex justify-center mb-6 md:mb-8 px-4">
+      <div class="bg-gray-100 p-1 rounded-xl md:rounded-full flex w-full md:w-auto">
+        {tabs.map((tab, index) => <button type="button" aria-pressed={index === 0 ? 'true' : 'false'} data-tab={tab.key} data-active={`${tab.active} text-white shadow-md`} data-url={tab.url} data-title={tab.title}
+          class={`${tabBase} ${index === 0 ? `${tab.active} text-white shadow-md` : 'text-gray-500 hover:text-gray-800'}`}>
+          <Icon name={tab.icon} size={16} class="md:w-5 md:h-5" /><span>{tab.label}</span>
+        </button>)}
+      </div>
+    </div>
+    <div class="w-full max-w-6xl mx-auto bg-white md:rounded-2xl md:shadow-lg md:border border-gray-200 overflow-hidden relative min-h-[400px]">
+      <div class="absolute inset-0 flex items-center justify-center bg-gray-50 z-10" data-loading>
+        <div class="flex flex-col items-center">
+          <div class="animate-spin rounded-full h-12 w-12 border-4 border-gray-200 border-t-ordizia-blue mb-4"></div>
+          <span class="text-gray-500 text-sm font-bold uppercase tracking-widest">Cargando datos...</span>
+        </div>
+      </div>
+      <iframe sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="strict-origin-when-cross-origin" src={STANDINGS_URL} title="Clasificación División de Honor"
+        class="w-[133.33%] h-[700px] md:h-[850px] border-0 origin-top-left scale-[0.75]" loading="lazy" data-frame></iframe>
+      <div class="p-4 bg-gray-50 text-center border-t border-gray-100 flex flex-col items-center justify-center gap-2 -mt-[180px] md:-mt-[220px] relative z-20">
+        <p role="status" class="text-sm text-gray-600" data-expired hidden>Si la tabla no aparece, consulta los datos en la web de la federación.</p>
+        <a href={STANDINGS_URL} target="_blank" rel="noopener noreferrer" class="flex items-center text-xs font-bold text-gray-500 hover:text-ordizia-blue transition-colors uppercase tracking-wider" data-external>
+          <Icon name="external-link" size={14} class="mr-2" />Abrir en ventana nueva (Federación Española)
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-league]');
+  if (root) {
+    const frame = root.querySelector<HTMLIFrameElement>('[data-frame]')!;
+    const loading = root.querySelector<HTMLElement>('[data-loading]')!;
+    const expired = root.querySelector<HTMLElement>('[data-expired]')!;
+    const external = root.querySelector<HTMLAnchorElement>('[data-external]')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    let timer = 0;
+    const startLoading = () => {
+      loading.hidden = false; expired.hidden = true;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { loading.hidden = true; expired.hidden = false; }, 15000);
+    };
+    frame.addEventListener('load', () => { clearTimeout(timer); loading.hidden = true; expired.hidden = true; });
+    for (const button of buttons) button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      for (const other of buttons) {
+        const on = other === button;
+        other.setAttribute('aria-pressed', String(on));
+        other.classList.remove(...other.dataset.active!.split(' '), 'text-gray-500', 'hover:text-gray-800');
+        other.classList.add(...(on ? other.dataset.active!.split(' ') : ['text-gray-500', 'hover:text-gray-800']));
+      }
+      frame.src = button.dataset.url!; frame.title = button.dataset.title!; external.href = button.dataset.url!;
+      startLoading();
+    });
+    startLoading();
+  }
+</script>

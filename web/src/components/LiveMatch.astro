@@ -1,0 +1,73 @@
+---
+// LiveMatch.tsx con las URLs del build (el sondeo de /api/live es L7). Dos canales; el <script> solo cambia de canal.
+import Icon from './Icon.astro';
+import { safeWebUrl, youtubeEmbedUrl } from '../../../shared/safeUrls';
+import { settings } from '../lib/content';
+import { translator, type Language } from '../lib/i18n';
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const t = translator(lang);
+const channelLabel = lang === 'eu' ? 'Kanala' : lang === 'en' ? 'Channel' : 'Canal';
+const openOther = lang === 'eu' ? 'Ireki emanaldia' : lang === 'en' ? 'Open broadcast' : 'Abrir retransmisión';
+const channels = (['live_match_url', 'live_match_2_url'] as const).map((key, index) => {
+  const url = settings[key] ?? '';
+  const embed = youtubeEmbedUrl(url);
+  return { index, embed, external: safeWebUrl(url, false), openLabel: embed ? 'YouTube / Chat' : openOther };
+});
+const noise = `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`;
+---
+<div class="on-dark bg-gray-900 min-h-screen py-12 md:py-20 flex flex-col items-center justify-center relative overflow-hidden" data-live>
+  <div class="absolute inset-0 bg-ordizia-blue/10 radial-gradient-center pointer-events-none"></div>
+  <div class="container mx-auto px-4 relative z-10 w-full max-w-6xl">
+    <div class="text-center mb-10">
+      {channels.map(channel => <div data-channel-panel={channel.index} hidden={channel.index !== 0}>
+        <div class:list={['inline-flex items-center gap-2 text-white px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase mb-4', channel.embed ? 'bg-red-600 animate-pulse' : 'bg-gray-600']}>
+          <span class:list={['w-2 h-2 bg-white rounded-full', { 'opacity-50': !channel.embed }]}></span>{channel.embed ? t('live.on_air') : 'OFFLINE'}
+        </div>
+      </div>)}
+      <h1 class="font-display text-4xl md:text-6xl font-bold text-white uppercase leading-none drop-shadow-lg">{t('live.title')}</h1>
+      <div role="group" aria-label={channelLabel} class="flex justify-center gap-3 mt-6">
+        {channels.map(channel => <button type="button" aria-pressed={channel.index === 0 ? 'true' : 'false'} data-channel={channel.index}
+          class="px-6 py-3 rounded-lg font-bold uppercase text-sm tracking-wider transition-colors aria-pressed:bg-ordizia-red aria-pressed:text-white bg-white/10 text-white/70 hover:bg-white/20">{channelLabel} {channel.index + 1}</button>)}
+      </div>
+    </div>
+    {channels.map(channel => <div data-channel-panel={channel.index} hidden={channel.index !== 0}>
+      <div class="relative mx-auto bg-gray-800 rounded-2xl p-1 md:p-4 shadow-2xl border border-gray-700">
+        <div class="bg-black rounded-xl overflow-hidden relative aspect-video shadow-inner border-4 border-gray-900">
+          {channel.embed
+            ? <iframe data-src={channel.embed} src={channel.index === 0 ? channel.embed : undefined} title={`Ordizia Rugby Live — ${channelLabel} ${channel.index + 1}`} class="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            : <div class="w-full h-full flex flex-col items-center justify-center bg-gray-900 text-gray-400 p-8 text-center relative overflow-hidden">
+                <div class="absolute inset-0 opacity-5 pointer-events-none" style={`background-image: ${noise}`}></div>
+                <Icon name="wifi-off" size={64} class="mb-4 text-gray-600" />
+                <h2 class="text-2xl font-display font-bold text-gray-400 uppercase mb-2">{t('live.offline_title')}</h2>
+                <p class="max-w-md mx-auto">{t('live.offline_desc')}</p>
+              </div>}
+        </div>
+        <div class="h-8 md:h-12 bg-gray-800 flex items-center justify-center gap-4 mt-2 rounded-b-lg">
+          <div class="w-12 h-1 bg-gray-600 rounded-full"></div>
+          <div class:list={['w-1 h-1 rounded-full', channel.embed ? 'bg-red-500 shadow-[0_0_8px_2px_rgba(239,68,68,0.6)]' : 'bg-gray-700']}></div>
+          <div class="w-12 h-1 bg-gray-600 rounded-full"></div>
+        </div>
+      </div>
+      {channel.external && <div class="mt-8 flex justify-center">
+        <a href={channel.external} target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-white/70 hover:text-white transition-colors uppercase font-bold text-sm tracking-widest hover:bg-white/10 px-4 py-2 rounded-lg"><Icon name="youtube" size={20} class="text-red-600" /> {channel.openLabel}</a>
+      </div>}
+    </div>)}
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-live]');
+  root?.querySelectorAll<HTMLButtonElement>('[data-channel]').forEach(button => button.addEventListener('click', () => {
+    const selected = button.dataset.channel;
+    root.querySelectorAll<HTMLButtonElement>('[data-channel]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+    root.querySelectorAll<HTMLElement>('[data-channel-panel]').forEach(panel => {
+      const on = panel.dataset.channelPanel === selected;
+      panel.hidden = !on;
+      const frame = panel.querySelector<HTMLIFrameElement>('iframe[data-src]');
+      // El canal oculto se descarga para que no siga sonando.
+      if (frame) { if (on) frame.src = frame.dataset.src!; else frame.removeAttribute('src'); }
+    });
+  }));
+</script>

@@ -1,0 +1,71 @@
+---
+// History.tsx con pages_content.history del build.
+import Icon from './Icon.astro';
+import { sanitizeArticleHtml } from '../../../shared/sanitizeHtml';
+import { pageContent } from '../lib/content';
+import { text, translator, type Language } from '../lib/i18n';
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const t = translator(lang);
+const data = pageContent('history');
+const heroImage = data?.heroImage || '/assets/history/hero.jpg';
+const getText = (field: unknown, key: string) => text(field, lang) || t(key);
+const richContent = sanitizeArticleHtml(text(data?.content, lang));
+const palmares = [
+  { icon: 'trophy', iconClass: 'bg-yellow-100 text-yellow-600', years: '2012 · 2013', title: 'history.copa', desc: 'history.copa_desc' },
+  { icon: 'award', iconClass: 'bg-gray-200 text-gray-600', years: '10/11 · 11/12', title: 'history.dh_sub', desc: 'history.dh_sub_desc' },
+  { icon: 'flag', iconClass: 'bg-blue-100 text-ordizia-blue', years: '2005', title: 'history.ascenso', desc: 'history.ascenso_desc' },
+  { icon: 'globe', iconClass: 'bg-green-100 text-green-600', years: 'Internacional', title: 'history.giras', desc: 'history.giras_desc' },
+];
+---
+<div class="bg-gray-50 min-h-screen">
+  <div class="relative h-[60vh] min-h-[400px] w-full overflow-hidden">
+    <img src={heroImage} alt="Historia Ordizia Rugby" fetchpriority="high" class="w-full h-full object-cover" />
+    <div class="absolute inset-0 bg-gradient-to-t from-ordizia-dark via-ordizia-dark/40 to-transparent"></div>
+    <div class="absolute bottom-0 left-0 w-full p-6 md:p-12 z-10">
+      <div class="container mx-auto">
+        <span class="bg-ordizia-red text-white px-3 py-1 text-xs font-bold uppercase tracking-widest rounded mb-3 inline-block">{t('history.badge')}</span>
+        <h1 class="font-display text-5xl md:text-7xl font-bold text-white uppercase leading-none drop-shadow-lg">{t('history.title')}</h1>
+      </div>
+    </div>
+  </div>
+  <div class="container mx-auto px-4 py-12 md:py-20">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+      <div class="lg:col-span-2 space-y-8">
+        <div>
+          <h2 class="font-display text-3xl font-bold text-ordizia-dark mb-6 uppercase border-l-4 border-ordizia-red pl-4">{t('history.section_title')}</h2>
+          <div class="prose prose-lg text-gray-600 text-justify leading-relaxed">
+            {richContent ? <div set:html={richContent} /> : <>
+              <p>{getText(data?.p1, 'history.p1')}</p>
+              <p>{getText(data?.p2, 'history.p2')}</p>
+              <p>{getText(data?.p3, 'history.p3')}</p>
+            </>}
+          </div>
+        </div>
+        <div class="bg-white p-8 rounded-xl shadow-sm border-l-4 border-ordizia-blue">
+          <h2 class="font-display text-2xl font-bold text-gray-800 mb-4 uppercase flex items-center"><Icon name="trending-up" size={24} class="text-ordizia-blue mr-3" />{getText(data?.milestoneTitle, 'history.milestone_title')}</h2>
+          <p class="text-gray-600 leading-relaxed">{getText(data?.milestoneDesc, 'history.milestone_desc')}</p>
+        </div>
+      </div>
+      <div class="lg:col-span-1">
+        <div class="bg-white p-6 rounded-2xl shadow-lg border-t-4 border-ordizia-red sticky top-24">
+          <div class="flex items-center space-x-2 mb-6">
+            <Icon name="trophy" size={24} class="text-ordizia-red" />
+            <h2 class="font-display text-2xl font-bold text-gray-800 uppercase">{t('history.palmares_title')}</h2>
+          </div>
+          <div class="space-y-4">
+            {palmares.map(item => <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 flex items-start space-x-4 transition-all hover:bg-gray-100 hover:shadow-md">
+              <div class={`${item.iconClass} p-2 rounded-full mt-1`}><Icon name={item.icon} size={20} /></div>
+              <div>
+                <span class="block text-xs font-bold text-gray-500 uppercase">{item.years}</span>
+                <h3 class="font-display text-xl font-bold text-gray-800 leading-none mb-1">{t(item.title)}</h3>
+                <p class="text-xs text-gray-500 mt-1">{t(item.desc)}</p>
+              </div>
+            </div>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

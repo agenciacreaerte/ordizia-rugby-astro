@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Administrative pages carry a noindex directive. Allow crawling to read it.
+Sitemap: https://ordiziarugby.eus/sitemap.xml

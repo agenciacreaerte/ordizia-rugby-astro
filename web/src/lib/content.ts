@@ -1,0 +1,42 @@
+// Contenido del build: web/.content/content.json (lo escribe scripts/fetch-content.mjs desde GET /api/export).
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+export type Localized = Record<string, string | undefined>;
+export interface NewsItem { id: number; slug: string; title: Localized; date: string; summary: Localized; content: Localized; image: string | null }
+export interface Sponsor { id: number; name: string; logo: string; url: string | null; tier: 'main' | 'partner' }
+export interface InstagramPost { id: number; html: string; created_at: string }
+export interface GalleryCategory { id: number; title: string; description: string | null; featured_image: string | null; created_at: string | null }
+export interface Photo { id: number; title: string; url: string; category_id: number | null; created_at: string }
+export interface Hero { season: Localized | null; title_prefix: Localized | null; title_highlight: Localized | null; description: Localized | null }
+
+interface Export {
+  schemaVersion: 1;
+  tables: { news: NewsItem[]; sponsors: Sponsor[]; instagram_posts: InstagramPost[]; gallery_categories: GalleryCategory[]; photos: Photo[]; hero: Hero[]; pages_content: { slug: string; content: Record<string, any> }[] };
+  settings: Record<string, string>;
+}
+
+function load(): Export {
+  const file = resolve(process.cwd(), '.content/content.json');
+  try { return JSON.parse(readFileSync(file, 'utf8')); }
+  catch { throw new Error(`Falta ${file}. Arranca «npm run dev:api» y ejecuta «npm run content» antes de compilar.`); }
+}
+
+const data = load();
+const byDateDesc = (a: string | null, b: string | null) => String(b ?? '').localeCompare(String(a ?? ''));
+
+// Mismo orden que los servicios actuales: noticias por fecha desc., patrocinadores por id desc., Instagram los 3 más recientes.
+export const news = data.tables.news.filter(item => Number.isSafeInteger(item.id) && item.id > 0).sort((a, b) => byDateDesc(a.date, b.date));
+if (!news.length) throw new Error('Publicación bloqueada: no hay noticias en la exportación.');
+export const sponsors = [...data.tables.sponsors].sort((a, b) => b.id - a.id);
+export const instagramPosts = [...data.tables.instagram_posts].sort((a, b) => byDateDesc(a.created_at, b.created_at)).slice(0, 3);
+export const categories = [...data.tables.gallery_categories].sort((a, b) => byDateDesc(a.created_at, b.created_at));
+export const photos = [...data.tables.photos].sort((a, b) => byDateDesc(a.created_at, b.created_at));
+export const hero: Hero | null = data.tables.hero[0] ?? null;
+export const settings = data.settings;
+export const pageContent = (slug: string): Record<string, any> | null => data.tables.pages_content.find(page => page.slug === slug)?.content ?? null;
+export const siteSettings = {
+  site_title_default: settings.site_title_default ?? '',
+  site_description_default: settings.site_description_default ?? '',
+  google_analytics_id: settings.google_analytics_id ?? '',
+};

@@ -1,0 +1,71 @@
+---
+// Contact.tsx con pages_content.contact del build. El envío se conecta en L6.
+import Icon from './Icon.astro';
+import FormFooter from './FormFooter.astro';
+import { formMessages } from '../../../shared/formMessages';
+import { pageContent } from '../lib/content';
+import { text, translator, type Language } from '../lib/i18n';
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const t = translator(lang);
+const copy = formMessages(lang);
+const data = pageContent('contact');
+const getText = (field: unknown, fallback: string) => text(field, lang) || fallback;
+const email = (value: unknown, fallback: string) => typeof value === 'string' && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value) && value.length <= 254 ? value : fallback;
+const generalEmail = email(data?.emailGeneral, 'info@ordiziarugby.eus');
+const pressEmail = email(data?.emailPress, 'prensa@ordiziarugby.eus');
+const phone = typeof data?.phone === 'string' && /^[+\d()\s.-]{3,80}$/.test(data.phone) ? data.phone : '';
+const schedule = getText(data?.schedule, '');
+const input = 'w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-ordizia-blue focus:border-ordizia-blue focus:bg-white transition-colors';
+const label = 'block font-bold mb-2 text-gray-800';
+const card = 'bg-white p-8 rounded-xl shadow-sm flex items-start gap-4';
+---
+<section class="py-20 bg-gray-50">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-16">
+      <span class="text-ordizia-red font-bold tracking-widest uppercase text-sm mb-2 block">{t('contact.badge')}</span>
+      <h1 class="font-display text-4xl md:text-5xl font-bold text-ordizia-dark uppercase leading-none">{t('contact.title')}</h1>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
+      <div class="space-y-6">
+        <div class={`${card} border-l-4 border-ordizia-red`}>
+          <Icon name="map-pin" size={24} class="text-ordizia-red shrink-0" />
+          <div><h2 class="font-display text-xl font-bold uppercase mb-2">{t('contact.visit_us')}</h2>
+            <p class="text-gray-600 whitespace-pre-line">{getText(data?.address, 'Altamira Estadioa\nBarrio Altamira, s/n\n20240 Ordizia, Gipuzkoa')}</p>
+          </div>
+        </div>
+        <div class={`${card} border-l-4 border-ordizia-blue`}>
+          <Icon name="mail" size={24} class="text-ordizia-blue shrink-0" />
+          <div><h2 class="font-display text-xl font-bold uppercase mb-2">{t('contact.write_us')}</h2>
+            <p>General: <a class="text-ordizia-blue underline" href={`mailto:${generalEmail}`}>{generalEmail}</a></p>
+            <p>Prensa: <a class="text-ordizia-blue underline" href={`mailto:${pressEmail}`}>{pressEmail}</a></p>
+          </div>
+        </div>
+        {phone && <div class={card}><Icon name="phone" class="text-ordizia-red shrink-0" /><div><h2 class="font-display text-xl font-bold uppercase mb-2">Teléfono</h2><a href={`tel:${phone.replace(/[^+\d]/g, '')}`} class="text-ordizia-blue underline">{phone}</a></div></div>}
+        {schedule && <div class={card}><Icon name="clock" class="text-ordizia-blue shrink-0" /><div><h2 class="font-display text-xl font-bold uppercase mb-2">Horario</h2><p class="text-gray-600 whitespace-pre-line">{schedule}</p></div></div>}
+      </div>
+      <div class="bg-white p-8 md:p-10 rounded-xl shadow-lg">
+        <h2 class="font-display text-2xl font-bold mb-4 uppercase">{t('contact.form_title')}</h2>
+        <p class="text-sm text-gray-600 mb-6">{copy.contactIntro}</p>
+        <form class="space-y-6" data-lang={lang} data-contact-form>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div><label for="contact-name" class={label}>{t('contact.name')}</label><input id="contact-name" name="name" autocomplete="name" required maxlength="100" class={input} /></div>
+            <div><label for="contact-email" class={label}>{t('contact.email')}</label><input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254" class={input} /></div>
+          </div>
+          <div><label for="contact-subject" class={label}>{t('contact.subject')}</label><select id="contact-subject" name="subject" class={input}>
+            {(['general', 'school', 'partners', 'sponsors'] as const).map(subject => <option>{t(`contact.subjects.${subject}`)}</option>)}
+          </select></div>
+          <div><label for="contact-message" class={label}>{t('contact.message')}</label><textarea id="contact-message" name="message" rows="4" required maxlength="3000" class={input}></textarea></div>
+          <FormFooter lang={lang} id="contact" label={t('contact.send_btn')} />
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setupPublicForm } from '../scripts/publicForm';
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) setupPublicForm(form, 'contact');
+</script>

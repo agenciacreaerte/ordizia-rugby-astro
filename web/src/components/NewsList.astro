@@ -1,0 +1,41 @@
+---
+// News.tsx: rejilla de noticias. standalone = página /noticias (h1); si no, bloque de la portada (h2).
+import Icon from './Icon.astro';
+import { pagePaths } from '../../../shared/routes';
+import { safeWebUrl } from '../../../shared/safeUrls';
+import { news } from '../lib/content';
+import { dateLocale, text, translator, type Language } from '../lib/i18n';
+
+interface Props { lang: Language; standalone?: boolean }
+const { lang, standalone = false } = Astro.props;
+const t = translator(lang);
+const Heading = standalone ? 'h1' : 'h2';
+const ItemHeading = standalone ? 'h2' : 'h3';
+const PLACEHOLDER = '/assets/club-placeholder.svg';
+---
+<section class="py-20 bg-gray-50">
+  <div class="container mx-auto px-4">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+      <div><span class="text-ordizia-red font-bold tracking-widest uppercase text-sm mb-2 block">Actualidad</span><Heading class="font-display text-4xl md:text-5xl font-bold text-ordizia-dark uppercase leading-none">Noticias de <span class="text-ordizia-blue">Ordizia Rugby</span></Heading></div>
+      {!standalone && <a href={pagePaths.NEWS} class="flex items-center text-ordizia-red font-bold uppercase tracking-wider hover:text-red-700 transition-colors mt-4 md:mt-0">{t('common.view_all')}<Icon name="arrow-right" size={20} class="ml-2" /></a>}
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      {news.map(item => {
+        const href = `${pagePaths.NEWS}/${item.id}`;
+        const title = text(item.title, lang);
+        const valid = !Number.isNaN(Date.parse(item.date));
+        return <article class="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 flex flex-col h-full">
+          <a href={href} aria-label={title} tabindex="-1" class="relative block h-48 overflow-hidden shrink-0">
+            <img src={safeWebUrl(item.image) || PLACEHOLDER} data-fallback={PLACEHOLDER} alt={title} width="800" height="600" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+          </a>
+          <div class="p-6 flex flex-col flex-grow">
+            <div class="flex items-center text-gray-500 text-xs mb-3"><Icon name="clock" size={14} class="mr-1" />{valid && <time datetime={item.date}>{new Date(item.date).toLocaleDateString(dateLocale(lang), { timeZone: 'UTC' })}</time>}</div>
+            <ItemHeading class="font-display text-xl font-bold text-gray-800 mb-3 leading-tight"><a href={href} class="hover:text-ordizia-red transition-colors">{title}</a></ItemHeading>
+            <p class="text-gray-600 text-sm line-clamp-3 leading-relaxed mb-4 flex-grow">{text(item.summary, lang)}</p>
+            <a href={href} aria-label={`${t('common.read_more')}: ${title}`} class="text-ordizia-blue font-bold text-sm uppercase tracking-wide hover:underline mt-auto">{t('common.read_more')}</a>
+          </div>
+        </article>;
+      })}
+    </div>
+  </div>
+</section>

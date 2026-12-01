@@ -1,0 +1,18 @@
+---
+// /noticias/<id>: una página por noticia publicada (sin app-shell: un id inexistente da 404).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsDetail from '../../components/NewsDetail.astro';
+import { news, type NewsItem } from '../../lib/content';
+import { newsMeta } from '../../lib/meta';
+import { DEFAULT_LANG } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return news.map(item => ({ params: { id: String(item.id) }, props: { item } }));
+}
+const { item } = Astro.props as { item: NewsItem };
+const lang = DEFAULT_LANG;
+const { metadata, article } = newsMeta(item, lang);
+---
+<BaseLayout lang={lang} page="NEWS" metadata={metadata} image={item.image} article={article}>
+  <NewsDetail lang={lang} item={item} />
+</BaseLayout>

@@ -1,0 +1,27 @@
+---
+// legal/Privacy.tsx. El registro de solicitudes (plan §6) se añade en L6 junto a los formularios.
+import LegalLayout from './LegalLayout.astro';
+import { translator, type Language } from '../../lib/i18n';
+interface Props { lang: Language }
+const t = translator(Astro.props.lang);
+---
+<LegalLayout title={t('legal.privacy_title')} border="border-ordizia-red">
+  <p>En cumplimiento del Reglamento (UE) 2016/679 del Parlamento Europeo y del Consejo, de 27 de abril de 2016 (RGPD), y la Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales, el <strong>ORDIZIA RUGBY ELKARTEA</strong> le informa de que los datos de carácter personal que nos proporcione serán tratados con la finalidad de gestionar su relación con el club, atender sus consultas y enviarle información sobre nuestras actividades.</p>
+  <h2>1. Responsable del Tratamiento</h2>
+  <p><strong>Identidad:</strong> Ordizia Rugby Elkartea<br /><strong>Dirección:</strong> Altamira Estadioa, Barrio Altamira, 20240 Ordizia, Gipuzkoa<br /><strong>Email:</strong> info@ordiziarugby.eus</p>
+  <h2>2. Finalidad del Tratamiento</h2>
+  <p>Tratamos la información que nos facilitan las personas interesadas con el fin de:</p>
+  <ul>
+    <li>Gestionar el alta de socios y el cobro de cuotas.</li>
+    <li>Gestionar la inscripción en la escuela de rugby.</li>
+    <li>Atender las solicitudes de información recibidas a través del formulario web.</li>
+    <li>Enviar comunicaciones informativas sobre partidos, eventos y noticias del club.</li>
+  </ul>
+  <h2>3. Legitimación</h2>
+  <p>La base legal para el tratamiento de sus datos es la ejecución de la relación contractual (en caso de socios) o el consentimiento del interesado (en caso de consultas web o suscripciones).</p>
+  <h2>4. Destinatarios</h2>
+  <p>Los datos no se cederán a terceros salvo en los casos en que exista una obligación legal o sea necesario para la prestación del servicio (ej. federaciones deportivas, entidades bancarias para cobros, compañías de seguros para licencias).</p>
+  <h2>5. Derechos</h2>
+  <p>Cualquier persona tiene derecho a obtener confirmación sobre si en ORDIZIA RUGBY ELKARTEA estamos tratando datos personales que les conciernan, o no. Las personas interesadas tienen derecho a acceder a sus datos personales, así como a solicitar la rectificación de los datos inexactos o, en su caso, solicitar su supresión cuando, entre otros motivos, los datos ya no sean necesarios para los fines que fueron recogidos.</p>
+  <p>Puede ejercer sus derechos enviando un correo electrónico a info@ordiziarugby.eus adjuntando copia de su DNI.</p>
+</LegalLayout>

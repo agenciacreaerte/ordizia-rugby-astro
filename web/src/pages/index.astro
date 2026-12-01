@@ -1,13 +1,16 @@
 ---
-import '../styles/global.css';
+// HOME. Solo español en L3; L4 reutiliza los mismos componentes en src/pages/[lang]/.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import NewsList from '../components/NewsList.astro';
+import VideoBanner from '../components/VideoBanner.astro';
+import LeagueWidget from '../components/LeagueWidget.astro';
+import InstagramFeed from '../components/InstagramFeed.astro';
+import Sponsors from '../components/Sponsors.astro';
+import { pageMeta } from '../lib/meta';
+import { DEFAULT_LANG } from '../lib/i18n';
+const lang = DEFAULT_LANG;
 ---
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ordizia Rugby Elkartea</title>
-  </head>
-  <body class="bg-ordizia-light text-ordizia-dark">
-    <main class="p-8"><h1 class="text-3xl font-bold text-ordizia-red">Ordizia Rugby Elkartea</h1></main>
-  </body>
-</html>
+<BaseLayout lang={lang} page="HOME" metadata={pageMeta('HOME')}>
+  <Hero lang={lang} /><NewsList lang={lang} /><VideoBanner /><LeagueWidget /><InstagramFeed /><Sponsors lang={lang} />
+</BaseLayout>

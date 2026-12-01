@@ -1,3 +1,33 @@
+/* Base: Ordizia_Rugby/index.css. Las mejoras sutiles de L3 van marcadas con «Mejora». */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body { font-family: 'Roboto', sans-serif; }
+  h1, h2, h3, h4, h5, h6 { font-family: 'Teko', sans-serif; }
+  :focus-visible { outline: 3px solid #1E40AF; outline-offset: 3px; }
+  /* Mejora: en fondos oscuros el azul apenas se ve; el foco pasa a blanco. */
+  .on-dark :focus-visible { outline-color: #fff; }
+  /* Mejora: los campos ya muestran un anillo de foco; se evita el doble contorno. */
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
+  /* Mejora: titulares sin palabras huérfanas y párrafos mejor repartidos. */
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .radial-gradient-center { background: radial-gradient(circle, #1E40AF33, transparent 65%); }
+  /* Sustituyen a animate-in de tailwindcss-animate en la portada (mismo recorrido y duración). */
+  .enter-left { animation: enter 700ms both; --enter-x: -100%; --enter-y: 0; }
+  .enter-up { animation: enter 700ms 200ms both; --enter-x: 0; --enter-y: 100%; }
+  @media (min-width: 1024px) { .enter-up { --enter-x: 100%; --enter-y: 0; } }
+}
+
+@keyframes enter { from { opacity: 0; transform: translate3d(var(--enter-x), var(--enter-y), 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms; animation-iteration-count: 1; transition-duration: 0.01ms; scroll-behavior: auto; }
+}
