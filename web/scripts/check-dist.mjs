@@ -113,6 +113,11 @@ else {
 }
 if (!existsSync(join(dist, 'robots.txt'))) errors.push('Falta robots.txt');
 
+// PWA retirada (L7): solo el kill-switch sw.js y el .htaccess de Plesk.
+if (!existsSync(join(dist, 'sw.js')) || !readFileSync(join(dist, 'sw.js'), 'utf8').includes('registration.unregister()')) errors.push('Falta el kill-switch sw.js');
+for (const file of ['manifest.webmanifest', 'offline.html', 'app-shell.html']) if (existsSync(join(dist, file))) errors.push(`Sobra ${file} (PWA retirada)`);
+if (!existsSync(join(dist, '.htaccess'))) errors.push('Falta .htaccess (scripts/build-htaccess.mjs)');
+
 // Todos los HTML: scripts en línea y enlaces internos rotos.
 const htmlFiles = [];
 const walk = dir => { for (const name of readdirSync(dir)) { const full = join(dir, name); if (statSync(full).isDirectory()) walk(full); else if (name.endsWith('.html')) htmlFiles.push(full); } };

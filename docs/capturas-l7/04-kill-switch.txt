@@ -1,0 +1,5 @@
+14:20:28 1. Registro del sw.js antiguo: "antiguo"
+14:20:30 2. Estado con la PWA antigua: {"registros":[{"scope":"http://127.0.0.1:4398/","activo":"http://127.0.0.1:4398/sw.js"}],"controlada":true,"caches":["ore-pwa-prueba-l7","ore-pwa-viejo"]}
+14:20:30 3. Servidor: "ahora /sw.js = kill-switch (web/dist/sw.js)"
+14:20:36 4. Tras recargar con el kill-switch: {"registros":[],"controlada":false,"caches":[]}
+14:20:38 5. Recarga final: {"registros":[],"controlada":false,"caches":[]}

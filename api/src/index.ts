@@ -38,7 +38,14 @@ export default {
     try {
       const path = new URL(request.url).pathname;
       if (path === '/api/forms') return await forms(request, env, ctx);
-      if (path === '/api/live' && request.method === 'GET') return await live(env);
+      if (path === '/api/live' && request.method === 'GET') {
+        // La web (otro origen) lo sondea cada 60 s: GET simple sin preflight, CORS solo para APP_ORIGINS.
+        const response = await live(env);
+        const origin = allowedOrigin(request, env);
+        if (origin) response.headers.set('Access-Control-Allow-Origin', origin);
+        response.headers.set('Vary', 'Origin');
+        return response;
+      }
       if (path === '/api/export' && request.method === 'GET') return await exportContent(env);
       if (path.startsWith('/media/')) return await readMedia(request, env, ctx);
       return fail(404, 'not_found');

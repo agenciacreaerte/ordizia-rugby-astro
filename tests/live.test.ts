@@ -26,4 +26,12 @@ describe('GET /api/live', () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ live_match_url: 'https://www.youtube.com/embed/abc', live_match_2_url: '' });
   });
+  it('CORS solo para APP_ORIGINS y sin caché', async () => {
+    const get = (origin: string) => worker.fetch(new Request('http://127.0.0.1/api/live', { headers: { Origin: origin } }), proxy.env);
+    const allowed = await get('http://127.0.0.1:4321');
+    expect(allowed.headers.get('Access-Control-Allow-Origin')).toBe('http://127.0.0.1:4321');
+    expect(allowed.headers.get('Cache-Control')).toBe('no-store');
+    expect(allowed.headers.get('Vary')).toBe('Origin');
+    expect((await get('https://otro.example')).headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
 });

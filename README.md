@@ -26,7 +26,7 @@ npm run content         # GET /api/export → web/.content/content.json y medios
 npm run build -w web    # astro build → web/dist + scripts/check-dist.mjs
 ```
 
-`check-dist` comprueba que las 13 rutas públicas y cada noticia tienen un solo `<h1>`, canonical sin barra final y JSON-LD válido; también `404.html` (noindex), que `sitemap.xml` está completo, que no hay scripts en línea (la CSP de Plesk es `script-src 'self'`) y que no hay enlaces internos rotos. El directo toma la URL del build y el sondeo llega en L7. Capturas comparativas: `docs/capturas-l3/`.
+`check-dist` comprueba que las 13 rutas públicas y cada noticia tienen un solo `<h1>`, canonical sin barra final y JSON-LD válido; también `404.html` (noindex), que `sitemap.xml` está completo, que no hay scripts en línea (la CSP de Plesk es `script-src 'self'`) y que no hay enlaces internos rotos. El directo parte de la URL del build y la actualiza por sondeo (L7). Capturas comparativas: `docs/capturas-l3/`.
 
 ## Idiomas (L4)
 
@@ -65,8 +65,16 @@ Recorrido verificado (capturas en `docs/capturas-l5/`): noticia nueva con imagen
 - `POST /api/forms` (`api/src/forms.ts`): validación con `shared/formValidation.js`, honeypot `website`, `requestId` UUID y límites del trigger `reserve_form` (5 por IP, 3 por email y 100 globales por hora). La reserva y la fila de `form_requests` van en el mismo `batch`: si salta un límite no se guarda nada, y lo aceptado queda guardado **antes** del correo. Se responde `{received:true, reference}` en cuanto se guarda; el aviso va después con `waitUntil`. La cuota de socio se lee de `pages_content.membership`.
 - CORS solo para `APP_ORIGINS` (`api/wrangler.jsonc`; en C1 se quitan los de localhost). Otro origen o sin `Origin` → 403.
 - Correo (D2, D2b, D5): `mail.ts` y `smtpTransport.ts` portados; configuración en secretos (`SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `CONTACT_TO`, `MEMBERSHIP_TO`; `SMTP_PORT` en vars). El aviso solo lleva tipo, nombre, referencia y «ver panel» (sin DNI, IBAN, fecha de nacimiento, teléfono ni email; sin `replyTo`). Con `MAIL_ENABLED=false` (local) → `mail_status='disabled'`; si no, `sent` o `failed`.
-- Web: `web/src/scripts/publicForm.ts` envía a `PUBLIC_API_ORIGIN` (variable del build; por defecto `http://127.0.0.1:8787`), con `requestId` estable al reintentar, bloqueo de doble clic y datos conservados si falla. **CSP**: este repo aún no tiene `.htaccess`; el que se genere en L7 debe incluir el origen de `ordizia-api` en `connect-src`.
+- Web: `web/src/scripts/publicForm.ts` envía a `PUBLIC_API_ORIGIN` (variable del build; por defecto `http://127.0.0.1:8787`), con `requestId` estable al reintentar, bloqueo de doble clic y datos conservados si falla. **CSP**: el `.htaccess` generado en L7 incluye `PUBLIC_API_ORIGIN` en `connect-src`.
 - Panel: sección «Solicitudes» (nuevas/tramitadas, detalle, «Marcar como tramitada» con el email de Access) e Inicio con el número de nuevas. `GET /api/admin/requests` borra antes las tramitadas hace más de 90 días (D3); `PATCH /api/admin/requests/:id`.
 - Privacidad: apartado 6 nuevo, **pendiente de revisión por el club**.
 
 Recorrido verificado (capturas en `docs/capturas-l6/`): contacto desde la web local y socio por `curl` a la misma API → ambas en «Solicitudes» con `mail_status='disabled'` → socio marcada como tramitada. Después se borraron y `db:verify` dio OK.
+
+## Directo, kill-switch y `.htaccess` (L7)
+
+- **Directo por sondeo (D11)**: `web/src/scripts/livePoll.ts` (lógica pura) y el `<script>` de `components/LiveMatch.astro` consultan `GET {PUBLIC_API_ORIGIN}/api/live` cada 60 s, solo con la pestaña visible, al volver a ella y al recuperar la conexión. Si cambia una URL se actualizan el iframe, el estado «en el aire»/OFFLINE y el enlace externo; si la API falla, se conserva lo que había. `/api/live` responde `no-store` y CORS solo para `APP_ORIGINS`. Cambiar el directo en el panel no exige publicar.
+- **Kill-switch (D10)**: `web/public/sw.js` borra las cachés `ore-pwa-*`, se desregistra y recarga las ventanas. Se mantiene al menos 6 meses. `check-dist` exige `sw.js` y `.htaccess` y que no haya `manifest.webmanifest`, `offline.html` ni `app-shell.html`.
+- **`.htaccess`**: `web/scripts/build-htaccess.mjs` se ejecuta en `npm run build -w web` y escribe `web/dist/.htaccess`. Variables: `PUBLIC_API_ORIGIN` (CSP `connect-src`) y `ADMIN_URL` (destino 302 de `/admin` y `/?page=admin`); por defecto, los de local (en C1 se fijan los reales). Incluye 404 real, cabeceras de seguridad, cachés (`sw.js` sin caché, HTML con revalidación, `/_astro` y `/media` inmutables), dominio canónico (301) y la barra final: por defecto, reescritura interna de `/ruta` a `ruta/index.html`; la variante con `DirectorySlash Off` queda comentada para decidir en F8 con `curl -I`.
+
+Verificado (capturas y salida en `docs/capturas-l7/`): con el panel y `/en-directo` abiertos, el cambio de URL en Config llegó a la página en ~30 s sin publicar. El kill-switch se probó en Chrome headless local (CDP, perfil temporal): el `sw.js` antiguo registrado con cachés `ore-pwa-*`, después el kill-switch y recarga → `getRegistrations()` = `[]` y sin cachés. El navegador integrado de la app no permite registrar service workers.

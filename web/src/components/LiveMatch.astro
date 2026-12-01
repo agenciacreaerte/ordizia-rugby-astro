@@ -1,7 +1,8 @@
 ---
-// LiveMatch.tsx con las URLs del build (el sondeo de /api/live es L7). Dos canales; el <script> solo cambia de canal.
+// LiveMatch.tsx: HTML con las URLs del build; el <script> cambia de canal y sondea GET /api/live cada 60 s (L7, sin publicar).
+// Cada canal lleva los dos estados (emitiendo / sin emisión) y el script muestra el que toca con [data-when].
 import Icon from './Icon.astro';
-import { safeWebUrl, youtubeEmbedUrl } from '../../../shared/safeUrls';
+import { liveChannels, LIVE_KEYS } from '../scripts/livePoll';
 import { settings } from '../lib/content';
 import { translator, type Language } from '../lib/i18n';
 
@@ -10,20 +11,24 @@ const { lang } = Astro.props;
 const t = translator(lang);
 const channelLabel = lang === 'eu' ? 'Kanala' : lang === 'en' ? 'Channel' : 'Canal';
 const openOther = lang === 'eu' ? 'Ireki emanaldia' : lang === 'en' ? 'Open broadcast' : 'Abrir retransmisión';
-const channels = (['live_match_url', 'live_match_2_url'] as const).map((key, index) => {
-  const url = settings[key] ?? '';
-  const embed = youtubeEmbedUrl(url);
-  return { index, embed, external: safeWebUrl(url, false), openLabel: embed ? 'YouTube / Chat' : openOther };
-});
+const initial = Object.fromEntries(LIVE_KEYS.map(key => [key, settings[key] ?? ''])) as Record<(typeof LIVE_KEYS)[number], string>;
+const channels = liveChannels(initial).map((channel, index) => ({ ...channel, index }));
 const noise = `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`;
 ---
-<div class="on-dark bg-gray-900 min-h-screen py-12 md:py-20 flex flex-col items-center justify-center relative overflow-hidden" data-live>
+<div class="on-dark bg-gray-900 min-h-screen py-12 md:py-20 flex flex-col items-center justify-center relative overflow-hidden" data-live data-initial={JSON.stringify(initial)} data-open-other={openOther}>
   <div class="absolute inset-0 bg-ordizia-blue/10 radial-gradient-center pointer-events-none"></div>
   <div class="container mx-auto px-4 relative z-10 w-full max-w-6xl">
     <div class="text-center mb-10">
       {channels.map(channel => <div data-channel-panel={channel.index} hidden={channel.index !== 0}>
-        <div class:list={['inline-flex items-center gap-2 text-white px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase mb-4', channel.embed ? 'bg-red-600 animate-pulse' : 'bg-gray-600']}>
-          <span class:list={['w-2 h-2 bg-white rounded-full', { 'opacity-50': !channel.embed }]}></span>{channel.embed ? t('live.on_air') : 'OFFLINE'}
+        <div data-when="on" hidden={!channel.embed}>
+          <div class="inline-flex items-center gap-2 text-white px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase mb-4 bg-red-600 animate-pulse">
+            <span class="w-2 h-2 bg-white rounded-full"></span>{t('live.on_air')}
+          </div>
+        </div>
+        <div data-when="off" hidden={!!channel.embed}>
+          <div class="inline-flex items-center gap-2 text-white px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase mb-4 bg-gray-600">
+            <span class="w-2 h-2 bg-white rounded-full opacity-50"></span>OFFLINE
+          </div>
         </div>
       </div>)}
       <h1 class="font-display text-4xl md:text-6xl font-bold text-white uppercase leading-none drop-shadow-lg">{t('live.title')}</h1>
@@ -35,39 +40,83 @@ const noise = `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http:
     {channels.map(channel => <div data-channel-panel={channel.index} hidden={channel.index !== 0}>
       <div class="relative mx-auto bg-gray-800 rounded-2xl p-1 md:p-4 shadow-2xl border border-gray-700">
         <div class="bg-black rounded-xl overflow-hidden relative aspect-video shadow-inner border-4 border-gray-900">
-          {channel.embed
-            ? <iframe data-src={channel.embed} src={channel.index === 0 ? channel.embed : undefined} title={`Ordizia Rugby Live — ${channelLabel} ${channel.index + 1}`} class="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-            : <div class="w-full h-full flex flex-col items-center justify-center bg-gray-900 text-gray-400 p-8 text-center relative overflow-hidden">
-                <div class="absolute inset-0 opacity-5 pointer-events-none" style={`background-image: ${noise}`}></div>
-                <Icon name="wifi-off" size={64} class="mb-4 text-gray-600" />
-                <h2 class="text-2xl font-display font-bold text-gray-400 uppercase mb-2">{t('live.offline_title')}</h2>
-                <p class="max-w-md mx-auto">{t('live.offline_desc')}</p>
-              </div>}
+          <iframe data-when="on" hidden={!channel.embed} data-src={channel.embed} src={channel.index === 0 && channel.embed ? channel.embed : undefined} title={`Ordizia Rugby Live — ${channelLabel} ${channel.index + 1}`} class="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          <div data-when="off" hidden={!!channel.embed} class="w-full h-full">
+            <div class="w-full h-full flex flex-col items-center justify-center bg-gray-900 text-gray-400 p-8 text-center relative overflow-hidden">
+              <div class="absolute inset-0 opacity-5 pointer-events-none" style={`background-image: ${noise}`}></div>
+              <Icon name="wifi-off" size={64} class="mb-4 text-gray-600" />
+              <h2 class="text-2xl font-display font-bold text-gray-400 uppercase mb-2">{t('live.offline_title')}</h2>
+              <p class="max-w-md mx-auto">{t('live.offline_desc')}</p>
+            </div>
+          </div>
         </div>
         <div class="h-8 md:h-12 bg-gray-800 flex items-center justify-center gap-4 mt-2 rounded-b-lg">
           <div class="w-12 h-1 bg-gray-600 rounded-full"></div>
-          <div class:list={['w-1 h-1 rounded-full', channel.embed ? 'bg-red-500 shadow-[0_0_8px_2px_rgba(239,68,68,0.6)]' : 'bg-gray-700']}></div>
+          <div data-when="on" hidden={!channel.embed}><div class="w-1 h-1 rounded-full bg-red-500 shadow-[0_0_8px_2px_rgba(239,68,68,0.6)]"></div></div>
+          <div data-when="off" hidden={!!channel.embed}><div class="w-1 h-1 rounded-full bg-gray-700"></div></div>
           <div class="w-12 h-1 bg-gray-600 rounded-full"></div>
         </div>
       </div>
-      {channel.external && <div class="mt-8 flex justify-center">
-        <a href={channel.external} target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-white/70 hover:text-white transition-colors uppercase font-bold text-sm tracking-widest hover:bg-white/10 px-4 py-2 rounded-lg"><Icon name="youtube" size={20} class="text-red-600" /> {channel.openLabel}</a>
-      </div>}
+      <div data-external hidden={!channel.external}><div class="mt-8 flex justify-center">
+        <a href={channel.external || undefined} target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-white/70 hover:text-white transition-colors uppercase font-bold text-sm tracking-widest hover:bg-white/10 px-4 py-2 rounded-lg"><Icon name="youtube" size={20} class="text-red-600" /> <span data-open-label>{channel.embed ? 'YouTube / Chat' : openOther}</span></a>
+      </div></div>
     </div>)}
   </div>
 </div>
 
 <script>
+  import { createLivePoller, liveChannels, LIVE_POLL_MS, type LiveValues } from '../scripts/livePoll';
+
+  // Origen del Worker ordizia-api, fijado en el build (PUBLIC_API_ORIGIN), como en publicForm.ts.
+  const API_ORIGIN = (import.meta.env.PUBLIC_API_ORIGIN || 'http://127.0.0.1:8787').replace(/\/+$/, '');
   const root = document.querySelector<HTMLElement>('[data-live]');
+  const panels = () => [...root!.querySelectorAll<HTMLElement>('[data-channel-panel]')];
+
   root?.querySelectorAll<HTMLButtonElement>('[data-channel]').forEach(button => button.addEventListener('click', () => {
     const selected = button.dataset.channel;
     root.querySelectorAll<HTMLButtonElement>('[data-channel]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-    root.querySelectorAll<HTMLElement>('[data-channel-panel]').forEach(panel => {
+    panels().forEach(panel => {
       const on = panel.dataset.channelPanel === selected;
       panel.hidden = !on;
       const frame = panel.querySelector<HTMLIFrameElement>('iframe[data-src]');
       // El canal oculto se descarga para que no siga sonando.
-      if (frame) { if (on) frame.src = frame.dataset.src!; else frame.removeAttribute('src'); }
+      if (frame) { if (on && frame.dataset.src) frame.src = frame.dataset.src; else frame.removeAttribute('src'); }
     });
   }));
+
+  /** Aplica las URLs nuevas: solo se recarga el iframe del canal visible cuya URL ha cambiado. */
+  function render(values: LiveValues) {
+    liveChannels(values).forEach((channel, index) => panels().filter(panel => panel.dataset.channelPanel === String(index)).forEach(panel => {
+      panel.querySelectorAll<HTMLElement>('[data-when]').forEach(node => { node.hidden = (node.dataset.when === 'on') !== Boolean(channel.embed); });
+      const frame = panel.querySelector<HTMLIFrameElement>('iframe[data-src]');
+      if (frame && frame.dataset.src !== channel.embed) {
+        frame.dataset.src = channel.embed;
+        if (!panel.hidden && channel.embed) frame.src = channel.embed; else frame.removeAttribute('src');
+      }
+      const external = panel.querySelector<HTMLElement>('[data-external]');
+      if (external) {
+        external.hidden = !channel.external;
+        const link = external.querySelector('a')!;
+        if (channel.external) link.href = channel.external; else link.removeAttribute('href');
+        external.querySelector('[data-open-label]')!.textContent = channel.embed ? 'YouTube / Chat' : root!.dataset.openOther!;
+      }
+    }));
+  }
+
+  if (root) {
+    const poller = createLivePoller({
+      initial: JSON.parse(root.dataset.initial!),
+      fetchLive: async () => {
+        const response = await fetch(`${API_ORIGIN}/api/live`, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(15000) });
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json();
+      },
+      isVisible: () => document.visibilityState === 'visible',
+      onChange: render,
+    });
+    void poller.tick();
+    setInterval(() => void poller.tick(), LIVE_POLL_MS);
+    document.addEventListener('visibilitychange', () => void poller.tick());
+    window.addEventListener('online', () => void poller.tick());
+  }
 </script>

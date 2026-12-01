@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "content": "node scripts/fetch-content.mjs",
-    "build": "astro build && node scripts/check-dist.mjs",
+    "build": "astro build && node scripts/build-htaccess.mjs && node scripts/check-dist.mjs",
     "preview": "astro preview",
     "check-dist": "node scripts/check-dist.mjs"
   },
