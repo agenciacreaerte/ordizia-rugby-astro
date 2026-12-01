@@ -3,6 +3,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* El atributo hidden debe ocultar siempre, aunque el elemento lleve clases como flex o grid. */
+[hidden] { display: none !important; }
+
 @layer base {
   body { font-family: 'Roboto', sans-serif; }
   h1, h2, h3, h4, h5, h6 { font-family: 'Teko', sans-serif; }
