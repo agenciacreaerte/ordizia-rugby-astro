@@ -1,6 +1,7 @@
 // Adaptado de Ordizia_Rugby/worker/src/media.ts (readMedia): lectura de R2 con ETag, Range y HEAD.
 import { fail, json } from '../../shared/http';
-import type { Env } from './index';
+// Admite cualquier Env con MEDIA: lo reutiliza también el Worker admin.
+type Env = { MEDIA: R2Bucket };
 
 const BUCKETS = new Set(['logos', 'news-images', 'gallery', 'videos']);
 

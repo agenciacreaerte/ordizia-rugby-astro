@@ -41,3 +41,20 @@ npm run db:verify       # recuentos, ajustes, 0 URLs antiguas y SHA-256 de cada 
 Entrada: la carpeta `prepared` del volcado (`content.sql`, `expected-rows.json`, `manifest.json`, `objects/`), por defecto `../Ordizia_Rugby/artifacts/migration/prepared`; se cambia con `ORDIZIA_PREPARED=<carpeta>`. Los datos no se copian al repo (`.import/` está en `.gitignore`).
 
 `scripts/prepare-import.mjs [content.sql] [salida]` reescribe `https://ordizia-api.jbaezfe.workers.dev/media/` a `/media/`, conserva los IDs de las noticias y descarta `profiles`, `operational.sql` y las 4 claves `hero_*` de `app_settings` (no están en `PUBLIC_SETTING_KEYS`, son de la temporada 25-26 y la portada lee la tabla `hero`). `GET /media/<bucket>/<clave>` del Worker `api` sirve R2 con ETag, Range y HEAD.
+
+## Panel de administración (L5)
+
+```
+npm run dev:api         # 8787: /api/export y /media para publish:local
+npm run dev:admin       # 8788: panel (modo de desarrollo de Access: ACCESS_DEV_EMAIL en admin/.dev.vars)
+npm run publish:local   # fetch-content + build de web (con check-dist) + astro preview
+```
+
+SPA React en `admin/app/` con enrutado por hash (`#/noticias`) y una sección por archivo en `sections/`: Inicio, Noticias, Páginas, Galería, Instagram, Patrocinadores y Config. Piezas compartidas: `adminApi.ts`, `ImageUpload.tsx`, `LanguageTabs.tsx`, `useUnsavedGuard.ts`, `useTask.ts` y `RichTextEditor.tsx` (copiado del proyecto actual; solo cambian los imports: iconos SVG en línea de `icons.tsx` en vez de `lucide-react`). Sin login, usuarios, SMTP ni traducción automática. Las versiones de tiptap se fijan a 3.31.3 con `overrides` en el `package.json` raíz.
+
+Worker `admin` (todo pasa por `requireAccess`; los métodos distintos de GET exigen además `Origin` igual al del panel):
+- `/api/admin/content/:table`: lectura y escritura con la validación de `checkedRow` y las tablas y campos de `shared/contentContract.ts`. Cada escritura incrementa `content_revision` en el mismo `batch` (un PATCH/DELETE que no encuentra la fila no la incrementa).
+- `POST /api/admin/media/:bucket`: firmas MIME, 10 MB imágenes y 50 MB vídeo; devuelve `/media/...` relativa. `GET /media/*` reutiliza `readMedia` de `api`.
+- `GET /api/admin/status` y `POST /api/admin/publish`: «Hay cambios sin publicar» si `content_revision` supera la última revisión de `publications`. Con `PUBLISH_MODE=local` (en `wrangler.jsonc`) Publicar solo registra la fila con `target='local'` y muestra `npm run publish:local`. El modo `github` (`workflow_dispatch` de `publish.yml` con `GITHUB_REPO` y `GITHUB_TOKEN`) está escrito pero desactivado hasta C1.
+
+Recorrido verificado (capturas en `docs/capturas-l5/`): noticia nueva con imagen en ES/EU → «cambios sin publicar» → Publicar → `publish:local` → `/noticias/21` y `/eu/noticias/21` en la web local; la imagen servida tiene el mismo SHA-256 que el archivo original. Después se borró la noticia y se restauró la D1 (`db:verify` OK).

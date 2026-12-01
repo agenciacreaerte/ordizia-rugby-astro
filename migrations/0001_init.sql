@@ -40,5 +40,5 @@ CREATE TABLE publications (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   requested_at INTEGER NOT NULL, requested_by TEXT NOT NULL,
   revision INTEGER NOT NULL,
-  target TEXT NOT NULL CHECK(target IN ('preview','plesk'))
+  target TEXT NOT NULL CHECK(target IN ('local','preview','plesk'))
 );

@@ -15,6 +15,7 @@
     "db:import": "node scripts/prepare-import.mjs && npm run db:local && wrangler d1 execute ordizia --local --config api/wrangler.jsonc --persist-to .wrangler/state --file .import/content.sql && node scripts/upload-media.mjs",
     "db:verify": "node scripts/verify-import.mjs",
     "content": "npm run content -w web",
+    "publish:local": "npm run content && npm run build -w web && npm run preview -w web",
     "dev:web": "npm run dev -w web",
     "dev:api": "npm run dev -w api",
     "dev:admin": "npm run dev -w admin"
@@ -24,5 +25,10 @@
     "typescript": "^5.8.3",
     "vitest": "^5.1.2",
     "wrangler": "^4.169.1"
+  },
+  "overrides": {
+    "@tiptap/core": "3.31.3",
+    "@tiptap/extension-bubble-menu": "3.31.3",
+    "@tiptap/extension-floating-menu": "3.31.3"
   }
 }

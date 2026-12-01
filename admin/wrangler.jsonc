@@ -4,9 +4,9 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-27",
   "workers_dev": true,
-  // ENVIRONMENT=local solo aquí; en C1 se quita. ACCESS_DEV_EMAIL va en .dev.vars (no versionado).
-  "vars": { "ENVIRONMENT": "local", "ACCESS_TEAM_DOMAIN": "https://equipo.cloudflareaccess.com", "ACCESS_AUD": "aud-de-relleno" },
-  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  // ENVIRONMENT=local y PUBLISH_MODE=local solo aquí; en C1 se quita ENVIRONMENT y PUBLISH_MODE pasa a github. ACCESS_DEV_EMAIL va en .dev.vars (no versionado).
+  "vars": { "ENVIRONMENT": "local", "ACCESS_TEAM_DOMAIN": "https://equipo.cloudflareaccess.com", "ACCESS_AUD": "aud-de-relleno", "PUBLISH_MODE": "local" },
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/media/*"] },
   "d1_databases": [{ "binding": "DB", "database_name": "ordizia", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "../migrations" }],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ordizia-media" }]
 }
