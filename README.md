@@ -16,3 +16,14 @@ npm run build           # typecheck + web/dist + admin/dist
 ```
 
 Los dos Workers comparten la D1 y el R2 locales (`--persist-to .wrangler/state`). El modo de desarrollo de Access (`ACCESS_DEV_EMAIL`) solo funciona con `ENVIRONMENT=local` y host `localhost`/`127.0.0.1`.
+
+## Importar el contenido de Supabase (local)
+
+```
+npm run db:import       # prepara .import/content.sql, aplica migraciones, importa en la D1 local y sube los objetos al R2 local
+npm run db:verify       # recuentos, ajustes, 0 URLs antiguas y SHA-256 de cada objeto servido por /media (arranca api si hace falta)
+```
+
+Entrada: la carpeta `prepared` del volcado (`content.sql`, `expected-rows.json`, `manifest.json`, `objects/`), por defecto `../Ordizia_Rugby/artifacts/migration/prepared`; se cambia con `ORDIZIA_PREPARED=<carpeta>`. Los datos no se copian al repo (`.import/` está en `.gitignore`).
+
+`scripts/prepare-import.mjs [content.sql] [salida]` reescribe `https://ordizia-api.jbaezfe.workers.dev/media/` a `/media/`, conserva los IDs de las noticias y descarta `profiles`, `operational.sql` y las 4 claves `hero_*` de `app_settings` (no están en `PUBLIC_SETTING_KEYS`, son de la temporada 25-26 y la portada lee la tabla `hero`). `GET /media/<bucket>/<clave>` del Worker `api` sirve R2 con ETag, Range y HEAD.

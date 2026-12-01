@@ -12,6 +12,8 @@
     "typecheck": "tsc -p api && tsc -p admin",
     "build": "npm run typecheck && npm run build -w web && npm run build -w admin",
     "db:local": "wrangler d1 migrations apply ordizia --local --config api/wrangler.jsonc --persist-to .wrangler/state",
+    "db:import": "node scripts/prepare-import.mjs && npm run db:local && wrangler d1 execute ordizia --local --config api/wrangler.jsonc --persist-to .wrangler/state --file .import/content.sql && node scripts/upload-media.mjs",
+    "db:verify": "node scripts/verify-import.mjs",
     "dev:web": "npm run dev -w web",
     "dev:api": "npm run dev -w api",
     "dev:admin": "npm run dev -w admin"

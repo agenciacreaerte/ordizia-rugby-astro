@@ -1,4 +1,5 @@
 import { ApiError, fail, json } from '../../shared/http';
+import { readMedia } from './media';
 
 export interface Env { DB: D1Database; MEDIA: R2Bucket; ENVIRONMENT: string }
 
@@ -11,10 +12,11 @@ export async function live(env: Env): Promise<Response> {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     try {
       const path = new URL(request.url).pathname;
       if (path === '/api/live' && request.method === 'GET') return await live(env);
+      if (path.startsWith('/media/')) return await readMedia(request, env, ctx);
       return fail(404, 'not_found');
     } catch (error) {
       const status = error instanceof ApiError ? error.status : 503;
