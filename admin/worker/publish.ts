@@ -26,7 +26,11 @@ async function dispatchWorkflow(env: PublishEnv) {
     headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'ordizia-admin' },
     body: JSON.stringify({ ref: 'main' }),
   });
-  if (response.status !== 204) fail(502, 'publish_failed');
+  if (response.status !== 204) {
+    // Estado y mensaje de GitHub (sin el token) para diagnosticar con wrangler tail o Workers Logs.
+    console.error('workflow_dispatch', response.status, (await response.text()).slice(0, 300));
+    fail(502, 'publish_failed');
+  }
 }
 
 export async function publish(env: PublishEnv, email: string) {

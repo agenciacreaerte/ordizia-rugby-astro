@@ -96,3 +96,29 @@ Verificado (capturas a 1440 y 390 px, claro y oscuro, en `docs/capturas-l8/`): l
 - **SEO y Open Graph**: `og:type` (`article` en las noticias, con `article:published_time` y `article:modified_time`), `og:locale` y `og:locale:alternate`, `og:image` absoluta con ancho y alto reales (`web/src/lib/imageSize.ts`) y alt, Twitter `summary_large_image` con alt, favicon PNG 192 px, JSON-LD con el logo del club, `WebSite` en la portada y `NewsArticle` con autor y `dateModified`. En el sitemap, `<lastmod>` solo cuando hay una fecha real: la última revisión o el alta de cada noticia (nueva clave `updated` de `/api/export`). Todas las `<img>` llevan alt, width y height. `check-dist` lo comprueba todo.
 - **Recuentos**: con las traducciones hay 18 noticias en cada idioma. `check-dist` calcula las páginas esperadas desde `content.json`, así que no tiene cifras fijas. `db:verify` no cuenta traducciones; solo acepta el ajuste traducido.
 - `<head>` de ejemplo y capturas: `docs/capturas-l10/`.
+
+## Cloudflare y GitHub (C1)
+
+Cuenta de Cloudflare `8629931aebc38a0401b54b6ced6b493f` (subdominio `agenciacreaerte.workers.dev`) y repo público `agenciacreaerte/ordizia-rugby-astro`. En `api/` y `admin/wrangler.jsonc` la raíz es la configuración de local y de los tests; lo desplegado es `env.production`.
+
+| Recurso | Detalle |
+|---|---|
+| D1 `ordizia` | jurisdicción UE, `5543313a-d09d-47e2-b0e4-4b86b0d23afd` |
+| R2 `ordizia-media` | jurisdicción UE; los 90 objetos del volcado |
+| `ordizia-api` | público: `/api/forms`, `/api/live`, `/api/export`, `/media`. Secreto `FORM_HMAC_SECRET`. Correo desactivado (`MAIL_ENABLED=false`) |
+| `ordizia-admin` | panel, detrás de Access (`ACCESS_AUD` en `wrangler.jsonc`). Secreto `GITHUB_TOKEN` (fine-grained, `Actions: Read and write` solo en este repo) |
+| `ordizia-preview` | `web/dist` como static assets, detrás de Access; lo despliega `publish.yml` |
+| Access | equipo `ordizia-rugby.cloudflareaccess.com`, plan Free (50 usuarios); política reutilizable «Ordizia - editores autorizados» (Allow por correo), login con One-time PIN |
+| GitHub | `ci.yml` (tests, typecheck y build del panel) y `publish.yml` (workflow_dispatch); secreto `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit) |
+
+```
+npx wrangler deploy -c api/wrangler.jsonc --env production
+npm run build -w admin && npx wrangler deploy -c admin/wrangler.jsonc --env production
+npx wrangler d1 migrations apply ordizia --remote --env production -c api/wrangler.jsonc
+ORDIZIA_REMOTE=https://ordizia-api.agenciacreaerte.workers.dev node scripts/verify-import.mjs   # recuentos y SHA-256 en remoto
+```
+
+- La importación remota se hizo con los datos de la D1 local ya verificada (L2–L10), exportados con `wrangler d1 export --no-schema` (tablas de contenido, `media` y `revisions`) sobre las migraciones aplicadas en remoto. Los medios, con `ORDIZIA_REMOTE=1 node scripts/upload-media.mjs`.
+- `publish.yml` excluye de la vista previa los archivos de más de 25 MiB (límite por archivo de static assets): hoy, solo un vídeo de 42 MB de la biblioteca que no usa ninguna página. A Plesk irá completo.
+- Si Publicar da 502, `npx wrangler tail ordizia-admin` muestra el estado que devolvió GitHub (401: token inválido; 403: falta el permiso o el repo).
+- La subida a Plesk (`PLESK_TARGET`, FTPS) no existe todavía: es F8/F9.
