@@ -3,8 +3,11 @@
   "name": "ordizia-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-27",
+  "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  "vars": { "ENVIRONMENT": "local" },
+  // MAIL_ENABLED=false en local: las solicitudes se guardan con mail_status='disabled' y no se envía correo.
+  // APP_ORIGINS: en C1 se quitan los de localhost. FORM_HMAC_SECRET y SMTP_* son secretos (.dev.vars en local).
+  "vars": { "ENVIRONMENT": "local", "MAIL_ENABLED": "false", "SMTP_PORT": "465", "APP_ORIGINS": "http://localhost:4321,http://127.0.0.1:4321,https://ordiziarugby.eus,https://www.ordiziarugby.eus" },
   // IDs de relleno: los reales se ponen en C1. Misma base que admin/wrangler.jsonc.
   "d1_databases": [{ "binding": "DB", "database_name": "ordizia", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "../migrations" }],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ordizia-media" }]

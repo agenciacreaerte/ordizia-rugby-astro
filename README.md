@@ -7,6 +7,7 @@ Monorepo con npm workspaces: `web` (Astro estático), `api` (Worker `ordizia-api
 ```
 npm install
 cp admin/.dev.vars.example admin/.dev.vars
+cp api/.dev.vars.example api/.dev.vars   # pon un FORM_HMAC_SECRET aleatorio
 npm run db:local        # aplica migrations/ a la D1 local (.wrangler/state)
 npm run dev:api         # http://127.0.0.1:8787/api/live
 npm run dev:admin       # http://127.0.0.1:8788 (compila el panel y arranca el Worker)
@@ -25,7 +26,7 @@ npm run content         # GET /api/export → web/.content/content.json y medios
 npm run build -w web    # astro build → web/dist + scripts/check-dist.mjs
 ```
 
-`check-dist` comprueba que las 13 rutas públicas y cada noticia tienen un solo `<h1>`, canonical sin barra final y JSON-LD válido; también `404.html` (noindex), que `sitemap.xml` está completo, que no hay scripts en línea (la CSP de Plesk es `script-src 'self'`) y que no hay enlaces internos rotos. Los formularios validan en el navegador, pero el envío se conecta en L6. El directo toma la URL del build y el sondeo llega en L7. Capturas comparativas: `docs/capturas-l3/`.
+`check-dist` comprueba que las 13 rutas públicas y cada noticia tienen un solo `<h1>`, canonical sin barra final y JSON-LD válido; también `404.html` (noindex), que `sitemap.xml` está completo, que no hay scripts en línea (la CSP de Plesk es `script-src 'self'`) y que no hay enlaces internos rotos. El directo toma la URL del build y el sondeo llega en L7. Capturas comparativas: `docs/capturas-l3/`.
 
 ## Idiomas (L4)
 
@@ -58,3 +59,14 @@ Worker `admin` (todo pasa por `requireAccess`; los métodos distintos de GET exi
 - `GET /api/admin/status` y `POST /api/admin/publish`: «Hay cambios sin publicar» si `content_revision` supera la última revisión de `publications`. Con `PUBLISH_MODE=local` (en `wrangler.jsonc`) Publicar solo registra la fila con `target='local'` y muestra `npm run publish:local`. El modo `github` (`workflow_dispatch` de `publish.yml` con `GITHUB_REPO` y `GITHUB_TOKEN`) está escrito pero desactivado hasta C1.
 
 Recorrido verificado (capturas en `docs/capturas-l5/`): noticia nueva con imagen en ES/EU → «cambios sin publicar» → Publicar → `publish:local` → `/noticias/21` y `/eu/noticias/21` en la web local; la imagen servida tiene el mismo SHA-256 que el archivo original. Después se borró la noticia y se restauró la D1 (`db:verify` OK).
+
+## Formularios y «Solicitudes» (L6)
+
+- `POST /api/forms` (`api/src/forms.ts`): validación con `shared/formValidation.js`, honeypot `website`, `requestId` UUID y límites del trigger `reserve_form` (5 por IP, 3 por email y 100 globales por hora). La reserva y la fila de `form_requests` van en el mismo `batch`: si salta un límite no se guarda nada, y lo aceptado queda guardado **antes** del correo. Se responde `{received:true, reference}` en cuanto se guarda; el aviso va después con `waitUntil`. La cuota de socio se lee de `pages_content.membership`.
+- CORS solo para `APP_ORIGINS` (`api/wrangler.jsonc`; en C1 se quitan los de localhost). Otro origen o sin `Origin` → 403.
+- Correo (D2, D2b, D5): `mail.ts` y `smtpTransport.ts` portados; configuración en secretos (`SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `CONTACT_TO`, `MEMBERSHIP_TO`; `SMTP_PORT` en vars). El aviso solo lleva tipo, nombre, referencia y «ver panel» (sin DNI, IBAN, fecha de nacimiento, teléfono ni email; sin `replyTo`). Con `MAIL_ENABLED=false` (local) → `mail_status='disabled'`; si no, `sent` o `failed`.
+- Web: `web/src/scripts/publicForm.ts` envía a `PUBLIC_API_ORIGIN` (variable del build; por defecto `http://127.0.0.1:8787`), con `requestId` estable al reintentar, bloqueo de doble clic y datos conservados si falla. **CSP**: este repo aún no tiene `.htaccess`; el que se genere en L7 debe incluir el origen de `ordizia-api` en `connect-src`.
+- Panel: sección «Solicitudes» (nuevas/tramitadas, detalle, «Marcar como tramitada» con el email de Access) e Inicio con el número de nuevas. `GET /api/admin/requests` borra antes las tramitadas hace más de 90 días (D3); `PATCH /api/admin/requests/:id`.
+- Privacidad: apartado 6 nuevo, **pendiente de revisión por el club**.
+
+Recorrido verificado (capturas en `docs/capturas-l6/`): contacto desde la web local y socio por `curl` a la misma API → ambas en «Solicitudes» con `mail_status='disabled'` → socio marcada como tramitada. Después se borraron y `db:verify` dio OK.

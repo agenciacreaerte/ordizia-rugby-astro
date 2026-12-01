@@ -12,9 +12,11 @@ import { Gallery } from './sections/Gallery';
 import { Instagram } from './sections/Instagram';
 import { Sponsors } from './sections/Sponsors';
 import { Config } from './sections/Config';
+import { Requests } from './sections/Requests';
 
 const SECTIONS = {
   inicio: { label: 'Inicio', Component: Home },
+  solicitudes: { label: 'Solicitudes', Component: Requests },
   noticias: { label: 'Noticias', Component: News },
   paginas: { label: 'Páginas', Component: Pages },
   galeria: { label: 'Galería', Component: Gallery },

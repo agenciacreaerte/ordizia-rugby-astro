@@ -4,6 +4,7 @@ import { requireAccess, type AccessEnv } from './access';
 import { content } from './content';
 import { upload } from './media';
 import { publish, status, type PublishEnv } from './publish';
+import { handleRequest, listRequests } from './requests';
 
 export interface Env extends AccessEnv, PublishEnv { DB: D1Database; MEDIA: R2Bucket; ASSETS: Fetcher }
 
@@ -24,6 +25,9 @@ export default {
       if (path === '/api/admin/me' && request.method === 'GET') return json({ email });
       if (path === '/api/admin/status' && request.method === 'GET') return await status(env);
       if (path === '/api/admin/publish' && request.method === 'POST') return await publish(env, email);
+      if (path === '/api/admin/requests' && request.method === 'GET') return await listRequests(request, env.DB);
+      const requestMatch = /^\/api\/admin\/requests\/([a-f0-9-]{36})$/i.exec(path);
+      if (requestMatch) return await handleRequest(request, env.DB, requestMatch[1], email);
       const contentMatch = /^\/api\/admin\/content\/([a-z_]+)$/.exec(path);
       if (contentMatch) return await content(request, env.DB, contentMatch[1]);
       const mediaMatch = /^\/api\/admin\/media\/([a-z-]+)$/.exec(path);

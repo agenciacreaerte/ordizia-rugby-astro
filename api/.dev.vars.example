@@ -1,0 +1,4 @@
+# Copia a .dev.vars (no versionado). En local MAIL_ENABLED=false: los SMTP_* no se usan.
+FORM_HMAC_SECRET=genera-un-valor-aleatorio
+# Solo en C1, como secretos del Worker:
+# SMTP_USER= SMTP_PASS= SMTP_FROM= CONTACT_TO= MEMBERSHIP_TO=

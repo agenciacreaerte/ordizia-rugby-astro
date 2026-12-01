@@ -59,3 +59,8 @@ div:has(> [role=toolbar]) { border: 1px solid #cbd5e1; border-radius: 8px; backg
 @media (max-width: 720px) {
   .layout { flex-direction: column; } nav { width: auto; } nav ul { display: flex; flex-wrap: wrap; gap: .25rem; } main { padding: 1rem; } .grid3 { grid-template-columns: 1fr; }
 }
+button.link { border: 0; background: none; padding: 0; font: inherit; color: var(--dark); cursor: pointer; text-align: left; }
+.list li.request { align-items: flex-start; }
+.detail { margin-top: .75rem; border-top: 1px solid var(--line); padding-top: .75rem; }
+.detail dl { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; margin: 0 0 1rem; }
+.detail dl > div { display: contents; } .detail dt { font-weight: 700; color: var(--muted); } .detail dd { margin: 0; white-space: pre-wrap; word-break: break-word; }

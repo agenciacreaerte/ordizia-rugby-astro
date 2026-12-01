@@ -1,5 +1,5 @@
 ---
-// legal/Privacy.tsx. El registro de solicitudes (plan §6) se añade en L6 junto a los formularios.
+// legal/Privacy.tsx. El apartado 6 (registro de solicitudes, plan §6 y D3) es texto de L6 PENDIENTE DE REVISIÓN POR EL CLUB.
 import LegalLayout from './LegalLayout.astro';
 import { translator, type Language } from '../../lib/i18n';
 interface Props { lang: Language }
@@ -24,4 +24,6 @@ const t = translator(Astro.props.lang);
   <h2>5. Derechos</h2>
   <p>Cualquier persona tiene derecho a obtener confirmación sobre si en ORDIZIA RUGBY ELKARTEA estamos tratando datos personales que les conciernan, o no. Las personas interesadas tienen derecho a acceder a sus datos personales, así como a solicitar la rectificación de los datos inexactos o, en su caso, solicitar su supresión cuando, entre otros motivos, los datos ya no sean necesarios para los fines que fueron recogidos.</p>
   <p>Puede ejercer sus derechos enviando un correo electrónico a info@ordiziarugby.eus adjuntando copia de su DNI.</p>
+  <h2>6. Registro de solicitudes del formulario web</h2>
+  <p>Las solicitudes enviadas desde los formularios de contacto y de alta de socio de esta web se guardan en el registro de solicitudes del club para poder tramitarlas, y solo pueden consultarlas las personas autorizadas del club. Cada solicitud se borra automáticamente de ese registro 90 días después de haber sido tramitada. El aviso por correo electrónico que recibe el club no incluye el DNI, el IBAN, la fecha de nacimiento ni el teléfono.</p>
 </LegalLayout>

@@ -1,4 +1,4 @@
-// Inicio: estado de publicación y botón Publicar (plan §5).
+// Inicio: solicitudes nuevas, estado de publicación y botón Publicar (plan §5).
 import { useEffect, useState } from 'react';
 import { api } from '../adminApi';
 import { useTask } from '../useTask';
@@ -9,7 +9,11 @@ export function Home() {
   const { busy, error, run } = useTask();
   const [status, setStatus] = useState<Status>();
   const [result, setResult] = useState<{ command?: string; revision: number }>();
-  const load = () => run(async () => setStatus(await api.status()));
+  const [newRequests, setNewRequests] = useState<number>();
+  const load = () => run(async () => {
+    const [current, requests] = await Promise.all([api.status(), api.requests('new')]);
+    setStatus(current); setNewRequests(requests.counts.new);
+  });
   useEffect(() => { void load(); }, []);
 
   const publish = () => run(async () => {
@@ -22,6 +26,11 @@ export function Home() {
     <section>
       <h2>Inicio</h2>
       {error && <p role="alert" className="error">{error} <button type="button" onClick={load}>Reintentar</button></p>}
+      {newRequests !== undefined && (
+        <p role="status" className={newRequests ? 'pending' : 'ok'} data-testid="new-requests">
+          {newRequests ? <><strong>{newRequests === 1 ? '1 solicitud nueva' : `${newRequests} solicitudes nuevas`}</strong> sin tramitar. <a href="#/solicitudes">Ver solicitudes</a></> : 'No hay solicitudes nuevas.'}
+        </p>
+      )}
       {status && (
         <div className="card">
           {status.pending

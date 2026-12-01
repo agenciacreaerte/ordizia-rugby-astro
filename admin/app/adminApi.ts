@@ -52,6 +52,13 @@ export const api = {
   })).url,
   status: () => request<{ revision: number; published: number | null; pending: boolean; lastAt: number | null; lastBy: string | null; mode: string }>('/api/admin/status'),
   publish: () => request<{ mode: string; revision: number; command?: string }>('/api/admin/publish', { method: 'POST' }),
+  requests: (status: 'new' | 'handled') => request<{ requests: FormRequest[]; counts: { new: number; handled: number } }>(`/api/admin/requests?status=${status}`),
+  handleRequest: (id: string) => request<FormRequest>(`/api/admin/requests/${id}`, jsonInit('PATCH', { status: 'handled' })),
+};
+
+export type FormRequest = {
+  id: string; kind: 'contact' | 'membership'; created_at: number; name: string; email: string; data: Record<string, unknown>;
+  status: 'new' | 'handled'; handled_at: number | null; handled_by: string | null; mail_status: 'pending' | 'sent' | 'failed' | 'disabled';
 };
 
 export const uploadNewsImage = (file: File) => api.upload('news-images', file);
