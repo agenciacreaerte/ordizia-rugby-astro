@@ -12,7 +12,7 @@ const t = translator(lang);
 const copy = formMessages(lang);
 const data = pageContent('membership');
 // Mismo respaldo que Membership.tsx: field[idioma] || field.es || traducción.
-const getText = (field: any, key: string) => (field && (field[lang] || field.es)) || t(key);
+const getText = (field: any, key: string) => (field && field[lang]) || t(key);
 const friendPrice = data?.friendPrice ?? 40;
 const generalPrice = data?.generalPrice ?? 135;
 const youthPrice = data?.youthPrice ?? 65;

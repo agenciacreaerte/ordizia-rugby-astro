@@ -25,7 +25,11 @@ npm run content         # GET /api/export → web/.content/content.json y medios
 npm run build -w web    # astro build → web/dist + scripts/check-dist.mjs
 ```
 
-`check-dist` comprueba que las 13 rutas públicas y cada noticia tienen un solo `<h1>`, canonical sin barra final y JSON-LD válido; también `404.html` (noindex), que `sitemap.xml` está completo, que no hay scripts en línea (la CSP de Plesk es `script-src 'self'`) y que no hay enlaces internos rotos. En L3 solo se genera el español: los componentes reciben `lang` y en L4 se añadirá `src/pages/[lang]/`. Los formularios validan en el navegador, pero el envío se conecta en L6. El directo toma la URL del build y el sondeo llega en L7. Capturas comparativas: `docs/capturas-l3/`.
+`check-dist` comprueba que las 13 rutas públicas y cada noticia tienen un solo `<h1>`, canonical sin barra final y JSON-LD válido; también `404.html` (noindex), que `sitemap.xml` está completo, que no hay scripts en línea (la CSP de Plesk es `script-src 'self'`) y que no hay enlaces internos rotos. Los formularios validan en el navegador, pero el envío se conecta en L6. El directo toma la URL del build y el sondeo llega en L7. Capturas comparativas: `docs/capturas-l3/`.
+
+## Idiomas (L4)
+
+El español sigue en la raíz con las URLs actuales; `src/pages/[lang]/` genera `/eu/...` y `/en/...` para las 13 páginas (textos de `shared/translations.ts`, metadatos de `shared/seo.ts` en 3 idiomas). Una noticia solo tiene `/eu/noticias/<id>` o `/en/noticias/<id>` si tiene título y contenido en ese idioma; un campo ES/EN que copia literalmente el euskera no cuenta. En la raíz se mantiene el respaldo es → eu → en, con `<html lang>` e `inLanguage` del idioma real del texto. Cada página lleva canonical propio y `hreflang` (es/eu/en/`x-default` → raíz) solo entre las versiones existentes; el selector de idioma enlaza a la versión equivalente o, si no existe, a la portada de ese idioma (sin JavaScript). `check-dist` valida lang, canonical, hreflang recíproco, que no haya noticias EU/EN sin traducir y el sitemap. Capturas: `docs/capturas-l4/`.
 
 ## Importar el contenido de Supabase (local)
 

@@ -4,24 +4,27 @@ import Icon from './Icon.astro';
 import { pagePaths } from '../../../shared/routes';
 import { safeWebUrl } from '../../../shared/safeUrls';
 import { news } from '../lib/content';
-import { dateLocale, text, translator, type Language } from '../lib/i18n';
+import { newsLanguages } from '../lib/alternates';
+import { DEFAULT_LANG, dateLocale, l10n, localePath, text, translator, type Language } from '../lib/i18n';
 
 interface Props { lang: Language; standalone?: boolean }
 const { lang, standalone = false } = Astro.props;
 const t = translator(lang);
 const Heading = standalone ? 'h1' : 'h2';
 const ItemHeading = standalone ? 'h2' : 'h3';
+// En /eu y /en solo las noticias traducidas a ese idioma (las que tienen página); en la raíz, todas.
+const items = lang === DEFAULT_LANG ? news : news.filter(item => newsLanguages(item).includes(lang));
 const PLACEHOLDER = '/assets/club-placeholder.svg';
 ---
 <section class="py-20 bg-gray-50">
   <div class="container mx-auto px-4">
     <div class="flex flex-col md:flex-row justify-between items-end mb-12">
-      <div><span class="text-ordizia-red font-bold tracking-widest uppercase text-sm mb-2 block">Actualidad</span><Heading class="font-display text-4xl md:text-5xl font-bold text-ordizia-dark uppercase leading-none">Noticias de <span class="text-ordizia-blue">Ordizia Rugby</span></Heading></div>
-      {!standalone && <a href={pagePaths.NEWS} class="flex items-center text-ordizia-red font-bold uppercase tracking-wider hover:text-red-700 transition-colors mt-4 md:mt-0">{t('common.view_all')}<Icon name="arrow-right" size={20} class="ml-2" /></a>}
+      <div><span class="text-ordizia-red font-bold tracking-widest uppercase text-sm mb-2 block">{l10n(lang, 'Actualidad', 'Gaurkotasuna', 'Latest')}</span><Heading class="font-display text-4xl md:text-5xl font-bold text-ordizia-dark uppercase leading-none">{l10n(lang, 'Noticias de ', '', '')}<span class="text-ordizia-blue">Ordizia Rugby</span>{l10n(lang, '', 'ren albisteak', ' news')}</Heading></div>
+      {!standalone && <a href={localePath(pagePaths.NEWS, lang)} class="flex items-center text-ordizia-red font-bold uppercase tracking-wider hover:text-red-700 transition-colors mt-4 md:mt-0">{t('common.view_all')}<Icon name="arrow-right" size={20} class="ml-2" /></a>}
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-      {news.map(item => {
-        const href = `${pagePaths.NEWS}/${item.id}`;
+      {items.map(item => {
+        const href = localePath(`${pagePaths.NEWS}/${item.id}`, lang);
         const title = text(item.title, lang);
         const valid = !Number.isNaN(Date.parse(item.date));
         return <article class="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 flex flex-col h-full">

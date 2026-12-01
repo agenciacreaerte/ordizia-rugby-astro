@@ -1,11 +1,14 @@
 // Adaptado de Ordizia_Rugby/utils/seo.ts + siteSettings.ts (applySiteSettings) + el grafo JSON-LD de entry-server.tsx.
-import { type AppRoute, type Page, routePath } from './routes';
+import { type AppRoute, type Page, localePath, routePath } from './routes';
+import type { Language } from './localizedText';
 
 export const SITE_URL = 'https://ordiziarugby.eus';
 export const SITE_NAME = 'Ordizia Rugby Elkartea';
 export const DEFAULT_IMAGE = '/assets/club-logo.png';
 
-export const pageMetadata: Record<Page, { title: string; description: string }> = {
+type PageText = Record<Page, { title: string; description: string }>;
+
+const es: PageText = {
     HOME: { title: 'Ordizia Rugby Elkartea | Rugby en Goierri', description: 'Conoce Ordizia Rugby Elkartea: noticias del club, historia, estadio de Altamira, fotografías, socios y contacto en Ordizia, Gipuzkoa.' },
     HISTORY: { title: 'Historia del club | Ordizia Rugby Elkartea', description: 'Descubre la historia de Ordizia Rugby Elkartea, sus orígenes en Goierri, su trayectoria deportiva y los títulos del club.' },
     STADIUM: { title: 'Estadio de Altamira | Ordizia Rugby Elkartea', description: 'Conoce el estadio de Altamira en Ordizia, la casa de Ordizia Rugby Elkartea. Consulta sus instalaciones, ubicación y cómo llegar.' },
@@ -21,13 +24,48 @@ export const pageMetadata: Record<Page, { title: string; description: string }> 
     BYLAWS: { title: 'Estatutos del club | Ordizia Rugby Elkartea', description: 'Información sobre los estatutos y los principios del club Ordizia Rugby Elkartea.' },
 };
 
+// Traducciones de L4 (EU y EN): pendientes de revisión por el club.
+const eu: PageText = {
+    HOME: { title: 'Ordizia Rugby Elkartea | Errugbia Goierrin', description: 'Ezagutu Ordizia Rugby Elkartea: klubaren albisteak, historia, Altamira estadioa, argazkiak, bazkideak eta harremanetarako informazioa, Ordizian (Gipuzkoa).' },
+    HISTORY: { title: 'Klubaren historia | Ordizia Rugby Elkartea', description: 'Ezagutu Ordizia Rugby Elkartearen historia: Goierriko jatorria, kirol-ibilbidea eta klubaren tituluak.' },
+    STADIUM: { title: 'Altamira estadioa | Ordizia Rugby Elkartea', description: 'Ezagutu Ordiziako Altamira estadioa, Ordizia Rugby Elkartearen etxea. Kontsultatu instalazioak, kokapena eta nola iritsi.' },
+    NEWS: { title: 'Errugbi albisteak | Ordizia Rugby Elkartea', description: 'Ordizia Rugby Elkartearen gaurkotasuna: Ordiziako (Gipuzkoa) errugbi klubaren albisteak, partiden kronikak eta oharrak.' },
+    LIVE: { title: 'Errugbia zuzenean | Ordizia Rugby Elkartea', description: 'Kontsultatu Ordizia Rugby Elkartearen emanaldiak eta jarraitu kluba zuzenean emanaldirik dagoenean.' },
+    PHOTOS: { title: 'Klubaren argazkiak | Ordizia Rugby Elkartea', description: 'Arakatu Ordizia Rugby Elkartearen argazki-galeria: klubaren, taldeen eta Altamirako errugbiaren irudiak.' },
+    SPONSORS: { title: 'Babesleak | Ordizia Rugby Elkartea', description: 'Ezagutu Ordizia Rugby Elkartearen babesleak eta laguntzaileak, eta jarri harremanetan klubarekin Goierriko errugbia babesteko.' },
+    CONTACT: { title: 'Kontaktua | Ordizia Rugby Elkartea', description: 'Jarri harremanetan Ordizia Rugby Elkartearekin. Kontsultatu klubaren harremanetarako informazioa eta Ordiziako Altamira estadioaren kokapena.' },
+    MEMBERSHIP: { title: 'Egin zaitez bazkide | Ordizia Rugby Elkartea', description: 'Jakin nola babestu Ordizia Rugby Elkartea bazkide gisa. Kontsultatu laguntzeko moduak eta eskatu informazioa klubari.' },
+    PRIVACY: { title: 'Pribatutasuna | Ordizia Rugby Elkartea', description: 'Ordizia Rugby Elkartearen webguneko datu pertsonalen tratamenduari eta erabiltzaileen eskubideei buruzko informazioa.' },
+    COOKIES: { title: 'Cookie politika | Ordizia Rugby Elkartea', description: 'Ordizia Rugby Elkartearen webguneak erabiltzen dituen cookieei eta tokiko biltegiratzeari buruzko informazioa.' },
+    LEGAL: { title: 'Lege oharra | Ordizia Rugby Elkartea', description: 'Kontsultatu Ordizia Rugby Elkartearen webgunearen lege-informazioa eta erabilera-baldintzak.' },
+    BYLAWS: { title: 'Klubaren estatutuak | Ordizia Rugby Elkartea', description: 'Ordizia Rugby Elkartea klubaren estatutuei eta printzipioei buruzko informazioa.' },
+};
+
+const en: PageText = {
+    HOME: { title: 'Ordizia Rugby Elkartea | Rugby in Goierri', description: 'Discover Ordizia Rugby Elkartea: club news, history, Altamira stadium, photos, membership and contact in Ordizia, Gipuzkoa.' },
+    HISTORY: { title: 'Club history | Ordizia Rugby Elkartea', description: "Discover the history of Ordizia Rugby Elkartea: its origins in Goierri, its sporting journey and the club's titles." },
+    STADIUM: { title: 'Altamira Stadium | Ordizia Rugby Elkartea', description: 'Discover Altamira Stadium in Ordizia, home of Ordizia Rugby Elkartea. See its facilities, location and how to get there.' },
+    NEWS: { title: 'Rugby news | Ordizia Rugby Elkartea', description: 'Latest from Ordizia Rugby Elkartea: news, match reports and announcements from the rugby club of Ordizia, Gipuzkoa.' },
+    LIVE: { title: 'Live rugby | Ordizia Rugby Elkartea', description: 'Check Ordizia Rugby Elkartea broadcasts and follow the club live whenever a stream is available.' },
+    PHOTOS: { title: 'Club photos | Ordizia Rugby Elkartea', description: 'Browse the Ordizia Rugby Elkartea photo gallery: pictures of the club, its teams and rugby life at Altamira.' },
+    SPONSORS: { title: 'Sponsors | Ordizia Rugby Elkartea', description: 'Meet the sponsors and partners of Ordizia Rugby Elkartea and contact the club to support rugby in Goierri.' },
+    CONTACT: { title: 'Contact the club | Ordizia Rugby Elkartea', description: "Get in touch with Ordizia Rugby Elkartea. Find the club's contact details and the location of Altamira Stadium in Ordizia." },
+    MEMBERSHIP: { title: 'Become a member | Ordizia Rugby Elkartea', description: 'Find out how to support Ordizia Rugby Elkartea as a member. See the membership options and request information from the club.' },
+    PRIVACY: { title: 'Privacy | Ordizia Rugby Elkartea', description: 'Information on the processing of personal data and the rights of users of the Ordizia Rugby Elkartea website.' },
+    COOKIES: { title: 'Cookie policy | Ordizia Rugby Elkartea', description: 'Information on the cookies and local storage used by the Ordizia Rugby Elkartea website.' },
+    LEGAL: { title: 'Legal notice | Ordizia Rugby Elkartea', description: 'Read the legal information and terms of use of the Ordizia Rugby Elkartea website.' },
+    BYLAWS: { title: 'Club bylaws | Ordizia Rugby Elkartea', description: 'Information about the bylaws and principles of the Ordizia Rugby Elkartea club.' },
+};
+
+export const pageMetadata: Record<Language, PageText> = { es, eu, en };
+
 export interface Metadata { title: string; description: string; canonical?: string; robots: string }
 
-export function metadataForRoute(route: AppRoute): Metadata {
+export function metadataForRoute(route: AppRoute, lang: Language = 'es'): Metadata {
     const noindex = Boolean(route.notFound);
     return {
-        ...(route.notFound ? { title: `Página no encontrada | ${SITE_NAME}`, description: 'La página solicitada no existe. Consulta las secciones de Ordizia Rugby Elkartea.' } : pageMetadata[route.page]),
-        canonical: noindex ? undefined : `${SITE_URL}${routePath(route)}`,
+        ...(route.notFound ? { title: `Página no encontrada | ${SITE_NAME}`, description: 'La página solicitada no existe. Consulta las secciones de Ordizia Rugby Elkartea.' } : pageMetadata[lang][route.page]),
+        canonical: noindex ? undefined : `${SITE_URL}${localePath(routePath(route), lang)}`,
         robots: noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large',
     };
 }

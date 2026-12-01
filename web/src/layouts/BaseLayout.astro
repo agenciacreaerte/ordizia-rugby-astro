@@ -9,16 +9,19 @@ import { safeWebUrl } from '../../../shared/safeUrls';
 import type { Page } from '../../../shared/routes';
 import type { Language } from '../lib/i18n';
 import { siteSettings } from '../lib/content';
+import { pageAlternates, type Alternates } from '../lib/alternates';
 
-interface Props { lang: Language; page?: Page; metadata: Metadata; image?: string | null; article?: Article }
-const { lang, page, metadata, image, article } = Astro.props;
+// lang: idioma de la URL (interfaz); contentLang: idioma real del texto si difiere (noticia de la raíz sin ES, con respaldo eu/en).
+interface Props { lang: Language; contentLang?: Language; page?: Page; metadata: Metadata; image?: string | null; article?: Article; alternates?: Alternates }
+const { lang, contentLang = lang, page, metadata, image, article } = Astro.props;
+const alternates: Alternates = Astro.props.alternates ?? (page && metadata.canonical ? pageAlternates(page) : {});
 const imageUrl = new URL(safeWebUrl(image) || DEFAULT_IMAGE, SITE_URL).href;
-const schema = structuredData(metadata, imageUrl, article, lang);
+const schema = structuredData(metadata, imageUrl, article, contentLang);
 const ogUrl = metadata.canonical ?? `${SITE_URL}${Astro.url.pathname.replace(/\/+$/, '') || '/'}`;
-const locale = lang === 'en' ? 'en_GB' : lang === 'eu' ? 'eu_ES' : 'es_ES';
+const locale = contentLang === 'en' ? 'en_GB' : contentLang === 'eu' ? 'eu_ES' : 'es_ES';
 ---
 <!doctype html>
-<html lang={lang}>
+<html lang={contentLang}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -28,6 +31,7 @@ const locale = lang === 'en' ? 'en_GB' : lang === 'eu' ? 'eu_ES' : 'es_ES';
   <meta name="robots" content={metadata.robots} />
   <meta name="theme-color" content="#0F172A" />
   {metadata.canonical && <link rel="canonical" href={metadata.canonical} />}
+  {Object.entries(alternates).map(([hreflang, path]) => <link rel="alternate" hreflang={hreflang} href={`${SITE_URL}${path}`} />)}
   <meta property="og:type" content={article ? 'article' : 'website'} />
   <meta property="og:url" content={ogUrl} />
   <meta property="og:title" content={metadata.title} />
@@ -49,7 +53,7 @@ const locale = lang === 'en' ? 'en_GB' : lang === 'eu' ? 'eu_ES' : 'es_ES';
 <body class="bg-gray-50 text-gray-900 antialiased selection:bg-ordizia-red selection:text-white">
   <div class="flex flex-col min-h-screen bg-gray-50">
     <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-0 focus:left-0 focus:z-[100] focus:bg-white focus:p-4 focus:font-bold focus:text-ordizia-dark">Saltar al contenido</a>
-    <Header lang={lang} currentPage={page} />
+    <Header lang={lang} currentPage={page} alternates={alternates} />
     <main id="contenido" tabindex="-1" class="flex-grow"><slot /></main>
     <Footer lang={lang} />
     <Analytics measurementId={siteSettings.google_analytics_id} />

@@ -1,0 +1,19 @@
+---
+// /eu/noticias/<id> y /en/noticias/<id>: solo si la noticia tiene título y contenido en ese idioma (sin respaldo de idioma).
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import NewsDetail from '../../../components/NewsDetail.astro';
+import { news, type NewsItem } from '../../../lib/content';
+import { newsMeta } from '../../../lib/meta';
+import { newsAlternates, newsLanguages } from '../../../lib/alternates';
+import { PREFIXED_LANGS, type Language } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return PREFIXED_LANGS.flatMap(lang => news.filter(item => newsLanguages(item).includes(lang))
+    .map(item => ({ params: { lang, id: String(item.id) }, props: { lang, item } })));
+}
+const { lang, item } = Astro.props as { lang: Language; item: NewsItem };
+const { metadata, article } = newsMeta(item, lang);
+---
+<BaseLayout lang={lang} page="NEWS" metadata={metadata} image={item.image} article={article} alternates={newsAlternates(item)}>
+  <NewsDetail lang={lang} item={item} />
+</BaseLayout>

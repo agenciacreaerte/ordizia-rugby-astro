@@ -11,3 +11,7 @@ export const pagePaths: Record<Page, string> = {
 export interface AppRoute { page: Page; newsId?: number; notFound?: boolean }
 
 export const routePath = (route: AppRoute) => route.newsId ? `${pagePaths.NEWS}/${route.newsId}` : pagePaths[route.page];
+
+/** ES en la raíz (URLs actuales); EU y EN con prefijo: /eu, /eu/historia… (plan §8, opción 2). */
+export const LANGUAGES = ['es', 'eu', 'en'] as const;
+export const localePath = (path: string, lang: (typeof LANGUAGES)[number]) => lang === 'es' ? path : `/${lang}${path === '/' ? '' : path}`;

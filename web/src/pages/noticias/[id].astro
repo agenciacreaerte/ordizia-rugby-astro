@@ -5,6 +5,7 @@ import NewsDetail from '../../components/NewsDetail.astro';
 import { news, type NewsItem } from '../../lib/content';
 import { newsMeta } from '../../lib/meta';
 import { DEFAULT_LANG } from '../../lib/i18n';
+import { newsAlternates, newsDisplayLang } from '../../lib/alternates';
 
 export function getStaticPaths() {
   return news.map(item => ({ params: { id: String(item.id) }, props: { item } }));
@@ -12,7 +13,8 @@ export function getStaticPaths() {
 const { item } = Astro.props as { item: NewsItem };
 const lang = DEFAULT_LANG;
 const { metadata, article } = newsMeta(item, lang);
+// contentLang: idioma real del texto mostrado con el respaldo es → eu → en de L3 (lang del <html> y inLanguage).
 ---
-<BaseLayout lang={lang} page="NEWS" metadata={metadata} image={item.image} article={article}>
+<BaseLayout lang={lang} contentLang={newsDisplayLang(item)} page="NEWS" metadata={metadata} image={item.image} article={article} alternates={newsAlternates(item)}>
   <NewsDetail lang={lang} item={item} />
 </BaseLayout>

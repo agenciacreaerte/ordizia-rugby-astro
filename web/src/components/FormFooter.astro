@@ -2,14 +2,14 @@
 // PublicFormConsent.tsx + avisos de error y de envío pendiente (L6) + botón de envío.
 import Icon from './Icon.astro';
 import { formMessages } from '../../../shared/formMessages';
-import type { Language } from '../lib/i18n';
+import { localePath, type Language } from '../lib/i18n';
 interface Props { lang: Language; id: string; label: string; uppercase?: boolean }
 const { lang, id, label, uppercase = false } = Astro.props;
 const copy = formMessages(lang);
 ---
 <label for={`${id}-consent`} class="flex items-start gap-3 text-sm text-gray-700">
   <input id={`${id}-consent`} type="checkbox" name="consent" required class="mt-1 h-4 w-4 accent-ordizia-red" />
-  <span>{copy.consent} <a href="/privacidad" target="_blank" rel="noopener noreferrer" class="text-ordizia-red underline">{copy.privacy}</a> {copy.consentEnd}</span>
+  <span>{copy.consent} <a href={localePath('/privacidad', lang)} target="_blank" rel="noopener noreferrer" class="text-ordizia-red underline">{copy.privacy}</a> {copy.consentEnd}</span>
 </label>
 <div hidden aria-hidden="true"><label for={`${id}-website`}>Website</label><input id={`${id}-website`} name="website" tabindex="-1" autocomplete="off" /></div>
 <p role="alert" class="text-sm text-red-700 bg-red-50 rounded-lg p-4" data-form-error hidden></p>

@@ -3,7 +3,7 @@
 import { pagePaths } from '../../../shared/routes';
 import { safeWebUrl } from '../../../shared/safeUrls';
 import { sponsors } from '../lib/content';
-import { translator, type Language } from '../lib/i18n';
+import { translator, type Language, localePath } from '../lib/i18n';
 
 interface Props { lang: Language }
 const { lang } = Astro.props;
@@ -30,7 +30,7 @@ const PLACEHOLDER = '/assets/club-placeholder.svg';
     </div>
     {sponsors.length === 0 && <div class="text-gray-500 text-sm italic">No hay patrocinadores visibles actualmente.</div>}
     <div class="mt-12">
-      <a href={pagePaths.CONTACT} class="text-ordizia-blue text-sm font-bold uppercase tracking-wider hover:underline">{t('sponsors.contact')}</a>
+      <a href={localePath(pagePaths.CONTACT, lang)} class="text-ordizia-blue text-sm font-bold uppercase tracking-wider hover:underline">{t('sponsors.contact')}</a>
     </div>
   </div>
 </div>

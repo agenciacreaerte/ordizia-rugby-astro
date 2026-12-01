@@ -3,6 +3,9 @@
 import Icon from './Icon.astro';
 import { safeWebUrl } from '../../../shared/safeUrls';
 import { categories, photos } from '../lib/content';
+import { DEFAULT_LANG, l10n, type Language } from '../lib/i18n';
+interface Props { lang?: Language }
+const { lang = DEFAULT_LANG } = Astro.props;
 const PLACEHOLDER = '/assets/club-placeholder.svg';
 const grouped = categories.map(category => ({ category, items: photos.filter(photo => photo.category_id === category.id) }));
 ---
@@ -10,9 +13,9 @@ const grouped = categories.map(category => ({ category, items: photos.filter(pho
   <div class="container mx-auto px-4">
     <div class="text-center mb-12">
       <span class="text-ordizia-red font-bold tracking-widest uppercase text-sm mb-2 block">Multimedia</span>
-      <h1 class="font-display text-4xl md:text-5xl font-bold text-ordizia-dark uppercase leading-none">Galería de <span class="text-ordizia-blue">Fotos</span></h1>
+      <h1 class="font-display text-4xl md:text-5xl font-bold text-ordizia-dark uppercase leading-none">{l10n(lang, 'Galería de ', 'Argazki-', 'Photo ')}<span class="text-ordizia-blue">{l10n(lang, 'Fotos', 'galeria', 'Gallery')}</span></h1>
       <div class="mt-4 flex flex-col items-center" data-category-header hidden>
-        <button type="button" class="flex items-center text-ordizia-red font-bold uppercase text-xs hover:underline mb-2 transition-all" data-back><Icon name="arrow-left" size={16} class="mr-1" /> Volver a categorías</button>
+        <button type="button" class="flex items-center text-ordizia-red font-bold uppercase text-xs hover:underline mb-2 transition-all" data-back><Icon name="arrow-left" size={16} class="mr-1" /> {l10n(lang, 'Volver a categorías', 'Kategorietara itzuli', 'Back to categories')}</button>
         <h2 class="text-xl font-bold text-gray-700" data-category-title></h2>
       </div>
     </div>
@@ -25,10 +28,10 @@ const grouped = categories.map(category => ({ category, items: photos.filter(pho
         </div>
         <div class="p-6">
           <h2 class="font-display text-2xl font-bold text-gray-800 uppercase mb-2 group-hover:text-ordizia-red transition-colors">{category.title}</h2>
-          <p class="text-gray-500 text-sm line-clamp-2">{category.description || 'Explora las mejores fotos de esta sección.'}</p>
+          <p class="text-gray-500 text-sm line-clamp-2">{category.description || l10n(lang, 'Explora las mejores fotos de esta sección.', 'Arakatu atal honetako argazkirik onenak.', 'Explore the best photos in this section.')}</p>
         </div>
       </button>)}
-      {categories.length === 0 && <div class="col-span-full text-center py-20 text-gray-500">No hay categorías creadas todavía.</div>}
+      {categories.length === 0 && <div class="col-span-full text-center py-20 text-gray-500">{l10n(lang, 'No hay categorías creadas todavía.', 'Oraindik ez dago kategoriarik.', 'No categories yet.')}</div>}
     </div>
     {grouped.map(({ category, items }) => <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6" data-photos={category.id} hidden>
       {items.map(photo => <button type="button" aria-label={`Ampliar ${photo.title || 'foto'}`} data-photo={safeWebUrl(photo.url)} data-title={photo.title} class="aspect-square bg-gray-200 rounded-lg overflow-hidden group relative cursor-pointer shadow-sm hover:shadow-xl transition-all duration-300">

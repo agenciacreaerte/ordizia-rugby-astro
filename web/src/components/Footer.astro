@@ -4,14 +4,14 @@ import Icon from './Icon.astro';
 import { pagePaths } from '../../../shared/routes';
 import { safeWebUrl } from '../../../shared/safeUrls';
 import { pageContent } from '../lib/content';
-import { translator, type Language } from '../lib/i18n';
+import { localePath, translator, type Language } from '../lib/i18n';
 
 interface Props { lang: Language }
 const { lang } = Astro.props;
 const t = translator(lang);
 const data = pageContent('footer');
-// Mismo respaldo que Footer.tsx: field[idioma] || field.es || texto por defecto.
-const getText = (field: any, fallback: string) => (field && (field[lang] || field.es)) || fallback;
+// field[idioma] || texto por defecto (en ES es lo mismo que Footer.tsx; en /eu y /en no se recurre al texto en español).
+const getText = (field: any, fallback: string) => (field && field[lang]) || fallback;
 const description = getText(data?.description, t('footer.description'));
 const address = getText(data?.contact?.address, 'Altamira Estadioa, Barrio Altamira, 20240 Ordizia, Gipuzkoa');
 const phone: string = data?.contact?.phone || '';
@@ -21,7 +21,7 @@ const heading = 'font-display text-2xl font-bold mb-4 md:mb-6 text-ordizia-red u
 const list = 'space-y-3 text-gray-400 text-sm md:text-base flex flex-col items-center md:items-start';
 const link = 'hover:text-white transition-colors';
 ---
-<footer class="on-dark bg-ordizia-dark text-white pt-12 md:pt-16 pb-8 border-t-4 border-ordizia-blue">
+<footer lang={lang} class="on-dark bg-ordizia-dark text-white pt-12 md:pt-16 pb-8 border-t-4 border-ordizia-blue">
   <div class="container mx-auto px-4">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 mb-12">
       <div class="text-center md:text-left">
@@ -34,20 +34,20 @@ const link = 'hover:text-white transition-colors';
       <div class="text-center md:text-left">
         <h2 class={heading}>{t('footer.quick_links')}</h2>
         <ul class={list}>
-          <li><a href={pagePaths.HISTORY} class={link}>{t('nav.history')}</a></li>
-          <li><a href={pagePaths.STADIUM} class={link}>{t('nav.stadium')}</a></li>
+          <li><a href={localePath(pagePaths.HISTORY, lang)} class={link}>{t('nav.history')}</a></li>
+          <li><a href={localePath(pagePaths.STADIUM, lang)} class={link}>{t('nav.stadium')}</a></li>
           <li><a href="https://clubshop.macron.com/deportesapalategui/ordizia-rugby" target="_blank" rel="noopener noreferrer" class={link}>{t('footer.official_store')}</a></li>
-          <li><a href={pagePaths.MEMBERSHIP} class={link}>{t('nav.membership')}</a></li>
-          <li><a href={pagePaths.SPONSORS} class={link}>{t('nav.sponsors')}</a></li>
+          <li><a href={localePath(pagePaths.MEMBERSHIP, lang)} class={link}>{t('nav.membership')}</a></li>
+          <li><a href={localePath(pagePaths.SPONSORS, lang)} class={link}>{t('nav.sponsors')}</a></li>
         </ul>
       </div>
       <div class="text-center md:text-left">
         <h2 class={heading}>{t('footer.legal')}</h2>
         <ul class={list}>
-          <li><a href={pagePaths.LEGAL} class={link}>{t('footer.legal_notice')}</a></li>
-          <li><a href={pagePaths.PRIVACY} class={link}>{t('footer.privacy')}</a></li>
-          <li><a href={pagePaths.COOKIES} class={link}>{t('footer.cookies')}</a></li>
-          <li><a href={pagePaths.BYLAWS} class={link}>{t('footer.bylaws')}</a></li>
+          <li><a href={localePath(pagePaths.LEGAL, lang)} class={link}>{t('footer.legal_notice')}</a></li>
+          <li><a href={localePath(pagePaths.PRIVACY, lang)} class={link}>{t('footer.privacy')}</a></li>
+          <li><a href={localePath(pagePaths.COOKIES, lang)} class={link}>{t('footer.cookies')}</a></li>
+          <li><a href={localePath(pagePaths.BYLAWS, lang)} class={link}>{t('footer.bylaws')}</a></li>
         </ul>
       </div>
       <div class="text-center md:text-left">
