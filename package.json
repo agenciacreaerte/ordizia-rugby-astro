@@ -1,0 +1,25 @@
+{
+  "name": "ordizia-rugby-astro",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "web",
+    "api",
+    "admin"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p api && tsc -p admin",
+    "build": "npm run typecheck && npm run build -w web && npm run build -w admin",
+    "db:local": "wrangler d1 migrations apply ordizia --local --config api/wrangler.jsonc --persist-to .wrangler/state",
+    "dev:web": "npm run dev -w web",
+    "dev:api": "npm run dev -w api",
+    "dev:admin": "npm run dev -w admin"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.1"
+  }
+}

@@ -1,0 +1,2 @@
+# Copia a .dev.vars. Solo funciona con ENVIRONMENT=local y host localhost/127.0.0.1.
+ACCESS_DEV_EMAIL=admin@localhost

@@ -1,0 +1,11 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "ordizia-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-27",
+  "workers_dev": true,
+  "vars": { "ENVIRONMENT": "local" },
+  // IDs de relleno: los reales se ponen en C1. Misma base que admin/wrangler.jsonc.
+  "d1_databases": [{ "binding": "DB", "database_name": "ordizia", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "../migrations" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ordizia-media" }]
+}
