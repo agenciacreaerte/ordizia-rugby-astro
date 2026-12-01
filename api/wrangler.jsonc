@@ -18,7 +18,7 @@
     // Correo desactivado hasta que Sarenet y el SPF (D2, D9) estén listos.
     "production": {
       "name": "ordizia-api",
-      "vars": { "ENVIRONMENT": "production", "MAIL_ENABLED": "false", "SMTP_PORT": "465", "APP_ORIGINS": "https://ordiziarugby.eus,https://www.ordiziarugby.eus,https://ordizia-preview.ordiziarugby.workers.dev" },
+      "vars": { "ENVIRONMENT": "production", "MAIL_ENABLED": "false", "SMTP_PORT": "465", "APP_ORIGINS": "https://ordiziarugby.eus,https://www.ordiziarugby.eus,https://ordizia-preview.agenciacreaerte.workers.dev" },
       "d1_databases": [{ "binding": "DB", "database_name": "ordizia", "database_id": "5543313a-d09d-47e2-b0e4-4b86b0d23afd", "migrations_dir": "../migrations" }],
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ordizia-media", "jurisdiction": "eu" }]
     }

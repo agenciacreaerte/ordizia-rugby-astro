@@ -14,9 +14,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  ORDIZIA_API: https://ordizia-api.ordiziarugby.workers.dev
-  PUBLIC_API_ORIGIN: https://ordizia-api.ordiziarugby.workers.dev
-  ADMIN_URL: https://ordizia-admin.ordiziarugby.workers.dev/
+  ORDIZIA_API: https://ordizia-api.agenciacreaerte.workers.dev
+  PUBLIC_API_ORIGIN: https://ordizia-api.agenciacreaerte.workers.dev
+  ADMIN_URL: https://ordizia-admin.agenciacreaerte.workers.dev/
 
 jobs:
   preview:
@@ -32,8 +32,10 @@ jobs:
         run: npm run content
       - name: Compilar la web (check-dist y check-lang incluidos)
         run: npm run build -w web
-      - name: Vista previa sin indexar
-        run: printf '/*\n  X-Robots-Tag: noindex\n' > web/dist/_headers
+      - name: Vista previa sin indexar y sin archivos de más de 25 MiB (límite de static assets; Plesk los recibe igual)
+        run: |
+          printf '/*\n  X-Robots-Tag: noindex\n' > web/dist/_headers
+          find web/dist -type f -size +25M -printf '%P\n' | tee web/dist/.assetsignore
       - name: Desplegar ordizia-preview
         run: npx wrangler deploy -c web/wrangler.jsonc
         env:

@@ -17,7 +17,7 @@
     // GITHUB_TOKEN (fine-grained, actions: write en el repo) es secreto: wrangler secret put GITHUB_TOKEN --env production.
     "production": {
       "name": "ordizia-admin",
-      "vars": { "ENVIRONMENT": "production", "ACCESS_TEAM_DOMAIN": "PENDIENTE", "ACCESS_AUD": "PENDIENTE", "PUBLISH_MODE": "github", "GITHUB_REPO": "agenciacreaerte/ordizia-rugby-astro" },
+      "vars": { "ENVIRONMENT": "production", "ACCESS_TEAM_DOMAIN": "https://ordizia-rugby.cloudflareaccess.com", "ACCESS_AUD": "PENDIENTE", "PUBLISH_MODE": "github", "GITHUB_REPO": "agenciacreaerte/ordizia-rugby-astro" },
       "d1_databases": [{ "binding": "DB", "database_name": "ordizia", "database_id": "5543313a-d09d-47e2-b0e4-4b86b0d23afd", "migrations_dir": "../migrations" }],
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ordizia-media", "jurisdiction": "eu" }]
     }
