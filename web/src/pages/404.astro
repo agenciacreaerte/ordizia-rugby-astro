@@ -1,5 +1,6 @@
 ---
-// Página no encontrada (App.tsx), noindex y sin canonical.
+// Página no encontrada (App.tsx), noindex y sin canonical. Es una sola para toda la web (ErrorDocument de .htaccess):
+// el texto principal en español y, debajo, el aviso en euskera y en inglés con enlace a su portada (L10).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { metadataForRoute } from '../../../shared/seo';
 import { DEFAULT_LANG } from '../lib/i18n';
@@ -9,5 +10,7 @@ import { DEFAULT_LANG } from '../lib/i18n';
     <h1 class="font-display text-5xl leading-none">Página no encontrada</h1>
     <p class="my-6">La página solicitada no está disponible.</p>
     <a href="/" class="text-ordizia-blue underline">Volver al inicio</a>
+    <p lang="eu" class="mt-8 text-sm text-gray-600">Ez da orria aurkitu. <a href="/eu" class="text-ordizia-blue underline">Itzuli hasierara</a></p>
+    <p lang="en" class="mt-2 text-sm text-gray-600">Page not found. <a href="/en" class="text-ordizia-blue underline">Back to the home page</a></p>
   </section>
 </BaseLayout>

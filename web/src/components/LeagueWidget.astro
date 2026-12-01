@@ -1,11 +1,14 @@
 ---
 // LeagueWidget.tsx: clasificación y resultados de la federación en iframe, con pestañas por <script>.
 import Icon from './Icon.astro';
+import { DEFAULT_LANG, l10n, type Language } from '../lib/i18n';
+interface Props { lang?: Language }
+const { lang = DEFAULT_LANG } = Astro.props;
 const RESULTS_URL = 'https://resultadosrugby.isquad.es/competicion.php?id_superficie=1&seleccion=0&id_temp=2526&id_territorial=9999&id_ambito=0';
 const STANDINGS_URL = 'https://resultadosrugby.isquad.es/clasificacion.php?seleccion=0&id=919&id_ambito=0&id_territorial=9999&id_superficie=1';
 const tabs = [
-  { key: 'standings', label: 'Clasificación', icon: 'trophy', active: 'bg-ordizia-blue', url: STANDINGS_URL, title: 'Clasificación División de Honor' },
-  { key: 'results', label: 'Resultados', icon: 'calendar', active: 'bg-ordizia-red', url: RESULTS_URL, title: 'Resultados División de Honor' },
+  { key: 'standings', label: l10n(lang, 'Clasificación', 'Sailkapena', 'Standings'), icon: 'trophy', active: 'bg-ordizia-blue', url: STANDINGS_URL, title: l10n(lang, 'Clasificación División de Honor', 'Ohorezko Mailako sailkapena', 'División de Honor standings') },
+  { key: 'results', label: l10n(lang, 'Resultados', 'Emaitzak', 'Results'), icon: 'calendar', active: 'bg-ordizia-red', url: RESULTS_URL, title: l10n(lang, 'Resultados División de Honor', 'Ohorezko Mailako emaitzak', 'División de Honor results') },
 ];
 const tabBase = 'flex-1 md:flex-none flex items-center justify-center space-x-2 px-3 py-2 md:px-8 md:py-3 rounded-lg md:rounded-full font-display text-sm md:text-lg font-bold uppercase tracking-wide transition-all';
 ---
@@ -23,15 +26,15 @@ const tabBase = 'flex-1 md:flex-none flex items-center justify-center space-x-2 
       <div class="absolute inset-0 flex items-center justify-center bg-gray-50 z-10" data-loading>
         <div class="flex flex-col items-center">
           <div class="animate-spin rounded-full h-12 w-12 border-4 border-gray-200 border-t-ordizia-blue mb-4"></div>
-          <span class="text-gray-500 text-sm font-bold uppercase tracking-widest">Cargando datos...</span>
+          <span class="text-gray-500 text-sm font-bold uppercase tracking-widest">{l10n(lang, 'Cargando datos...', 'Datuak kargatzen...', 'Loading data...')}</span>
         </div>
       </div>
-      <iframe sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="strict-origin-when-cross-origin" src={STANDINGS_URL} title="Clasificación División de Honor"
+      <iframe sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="strict-origin-when-cross-origin" src={STANDINGS_URL} title={tabs[0].title}
         class="w-[133.33%] h-[700px] md:h-[850px] border-0 origin-top-left scale-[0.75]" loading="lazy" data-frame></iframe>
       <div class="p-4 bg-gray-50 text-center border-t border-gray-100 flex flex-col items-center justify-center gap-2 -mt-[180px] md:-mt-[220px] relative z-20">
-        <p role="status" class="text-sm text-gray-600" data-expired hidden>Si la tabla no aparece, consulta los datos en la web de la federación.</p>
+        <p role="status" class="text-sm text-gray-600" data-expired hidden>{l10n(lang, 'Si la tabla no aparece, consulta los datos en la web de la federación.', 'Taula agertzen ez bada, kontsultatu datuak federazioaren webgunean.', 'If the table does not appear, check the data on the federation website.')}</p>
         <a href={STANDINGS_URL} target="_blank" rel="noopener noreferrer" class="flex items-center text-xs font-bold text-gray-500 hover:text-ordizia-blue transition-colors uppercase tracking-wider" data-external>
-          <Icon name="external-link" size={14} class="mr-2" />Abrir en ventana nueva (Federación Española)
+          <Icon name="external-link" size={14} class="mr-2" />{l10n(lang, 'Abrir en ventana nueva (Federación Española)', 'Ireki leiho berrian (Espainiako Federazioa)', 'Open in a new window (Spanish Rugby Federation)')}
         </a>
       </div>
     </div>

@@ -4,7 +4,7 @@ import Icon from './Icon.astro';
 import { pagePaths } from '../../../shared/routes';
 import { safeWebUrl } from '../../../shared/safeUrls';
 import { pageContent } from '../lib/content';
-import { localePath, translator, type Language } from '../lib/i18n';
+import { l10n, localePath, translator, type Language } from '../lib/i18n';
 
 interface Props { lang: Language }
 const { lang } = Astro.props;
@@ -28,7 +28,7 @@ const link = 'hover:text-white transition-colors';
         <h2 class={heading}>Ordizia Rugby Elkartea</h2>
         <p class="text-gray-400 mb-6 leading-relaxed text-sm md:text-base">{description}</p>
         {social.length > 0 && <div class="flex space-x-4 justify-center md:justify-start">
-          {social.map(item => <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label="Red social del club" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-ordizia-blue transition-colors"><Icon name={item.name} size={20} /></a>)}
+          {social.map(item => <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={l10n(lang, 'Red social del club', 'Klubaren sare soziala', 'Club social media')} class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-ordizia-blue transition-colors"><Icon name={item.name} size={20} /></a>)}
         </div>}
       </div>
       <div class="text-center md:text-left">
@@ -54,7 +54,7 @@ const link = 'hover:text-white transition-colors';
         <h2 class={heading}>{t('footer.contact')}</h2>
         <ul class="space-y-4 text-gray-400 text-sm md:text-base flex flex-col items-center md:items-start">
           <li class="flex items-start space-x-3 text-left"><Icon name="map-pin" size={18} class="text-ordizia-blue mt-1 shrink-0" /><span>{address}</span></li>
-          <li class="flex items-center space-x-3"><Icon name="phone" size={18} class="text-ordizia-blue shrink-0" />{phone ? <a href={`tel:${phone.replace(/[^+0-9]/g, '')}`} class={link}>{phone}</a> : <span>Teléfono pendiente de confirmar</span>}</li>
+          <li class="flex items-center space-x-3"><Icon name="phone" size={18} class="text-ordizia-blue shrink-0" />{phone ? <a href={`tel:${phone.replace(/[^+0-9]/g, '')}`} class={link}>{phone}</a> : <span>{l10n(lang, 'Teléfono pendiente de confirmar', 'Telefonoa berresteko dago', 'Phone number to be confirmed')}</span>}</li>
           <li class="flex items-center space-x-3"><Icon name="mail" size={18} class="text-ordizia-blue shrink-0" /><a href={`mailto:${email}`} class={link}>{email}</a></li>
         </ul>
       </div>

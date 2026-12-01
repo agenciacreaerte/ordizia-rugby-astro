@@ -103,15 +103,24 @@ export function withSeo(metadata: Metadata, seo?: Partial<SeoFields> | null): Me
     return result;
 }
 
-export interface Article { headline: string; datePublished?: string }
+export interface Article { headline: string; datePublished?: string; dateModified?: string }
 
-/** Grafo de entry-server.tsx: club + página (WebPage o NewsArticle). */
-export function structuredData(metadata: Metadata, image: string, article?: Article, inLanguage = 'es') {
+/** Grafo de entry-server.tsx: club + página (WebPage o NewsArticle). L10: logo del club, WebSite en la portada (nombre del sitio)
+ *  y, en las noticias, autor (el club, como «Prensa Ordizia» en la ficha) y dateModified (última revisión). */
+export function structuredData(metadata: Metadata, image: string, article?: Article, inLanguage = 'es', website = false) {
     if (metadata.robots.includes('noindex')) return undefined;
+    const club = { '@id': `${SITE_URL}/#club` };
+    const articleFields = article ? {
+        headline: article.headline,
+        ...(article.datePublished ? { datePublished: article.datePublished } : {}),
+        ...(article.dateModified ? { dateModified: article.dateModified } : {}),
+        author: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_URL}/` },
+    } : {};
     return {
         '@context': 'https://schema.org', '@graph': [
-            { '@type': 'SportsOrganization', '@id': `${SITE_URL}/#club`, name: SITE_NAME, url: `${SITE_URL}/` },
-            { '@type': article ? 'NewsArticle' : 'WebPage', '@id': metadata.canonical, url: metadata.canonical, name: metadata.title, ...(article ? { headline: article.headline, ...(article.datePublished ? { datePublished: article.datePublished } : {}) } : {}), description: metadata.description, inLanguage, image, publisher: { '@id': `${SITE_URL}/#club` } },
+            { '@type': 'SportsOrganization', '@id': `${SITE_URL}/#club`, name: SITE_NAME, url: `${SITE_URL}/`, logo: `${SITE_URL}${DEFAULT_IMAGE}` },
+            ...(website ? [{ '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: SITE_NAME, url: `${SITE_URL}/`, inLanguage: ['es', 'eu', 'en'], publisher: club }] : []),
+            { '@type': article ? 'NewsArticle' : 'WebPage', '@id': metadata.canonical, url: metadata.canonical, name: metadata.title, ...articleFields, description: metadata.description, inLanguage, image, publisher: club },
         ],
     };
 }

@@ -25,6 +25,7 @@ beforeAll(async () => {
     proxy.env.DB.prepare(`INSERT INTO seo(type,item_id,lang,title,description,keyphrase,image,noindex,updated_at) VALUES
       ('news','7','eu','Kaixo SEO','','frase',NULL,0,1),('news','8','es','De un borrador','','',NULL,0,1),('page','HISTORY','es','','Desc','',NULL,1,1),('page','HOME','en','','','solo frase clave',NULL,0,1)`),
     proxy.env.DB.prepare(`INSERT INTO pages_content(slug,content) VALUES('footer','{"contact":{"phone":"1"}}')`),
+    proxy.env.DB.prepare(`INSERT INTO revisions(type,item_id,snapshot,author,created_at) VALUES('news','7','{}','a',1000),('news','7','{}','a',2000),('news','8','{}','a',3000),('page','history','{}','a',4000)`),
     proxy.env.DB.prepare(`INSERT INTO app_settings(key,value) VALUES('live_match_url','https://youtu.be/abc'),('smtp_pass','secreto'),('hero_title','viejo'),('bylaws_url',NULL)`),
   ]);
   await proxy.env.MEDIA.put('news-images/a.jpg', new Uint8Array([1, 2, 3]));
@@ -60,6 +61,10 @@ describe('GET /api/export', () => {
   it('exporta el SEO de las noticias publicadas y de las páginas, sin la frase clave', async () => {
     const body = await (await call()).json() as any;
     expect(body.seo).toEqual({ news: { 7: { eu: { title: 'Kaixo SEO' } } }, page: { HISTORY: { es: { description: 'Desc', noindex: true } } } });
+  });
+  it('exporta la fecha de la última revisión de las noticias publicadas y de las páginas (L10)', async () => {
+    const body = await (await call()).json() as any;
+    expect(body.updated).toEqual({ news: { 7: new Date(2000).toISOString() }, page: { history: new Date(4000).toISOString() } });
   });
   it('rechaza otros métodos', async () => {
     expect((await call('POST')).status).toBe(404);

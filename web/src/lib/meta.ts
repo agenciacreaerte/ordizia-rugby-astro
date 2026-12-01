@@ -1,7 +1,7 @@
 // Metadatos por página: seo.ts + ajustes del sitio (como App.tsx / entry-server.tsx) + datos SEO del panel (L9).
 import { applySiteSettings, metadataForRoute, newsDefaultMetadata, ROBOTS_NOINDEX, withSeo, type Metadata } from '../../../shared/seo';
 import { pagePaths, type Page } from '../../../shared/routes';
-import { news, seoOf, siteSettings, type NewsItem } from './content';
+import { news, seoOf, siteSettings, updatedAt, type NewsItem } from './content';
 import { newsDisplayLang, newsLanguages } from './alternates';
 import { DEFAULT_LANG, LANGUAGES, localePath, text, type Language } from './i18n';
 
@@ -21,7 +21,10 @@ export function newsMeta(item: NewsItem, lang: Language) {
     ...newsDefaultMetadata(headline, text(item.summary, lang), lang, lang === DEFAULT_LANG ? siteSettings.site_title_default : ''),
   }, seoOf('news', item.id, newsSeoLang(item, lang)));
   const datePublished = Number.isNaN(Date.parse(item.date)) ? undefined : new Date(item.date).toISOString();
-  return { metadata, article: { headline, datePublished } };
+  // L10: dateModified = última revisión (o alta) de la noticia, solo si es posterior a la fecha de publicación.
+  const modified = updatedAt('news', item.id, item.created_at);
+  const dateModified = modified && (!datePublished || modified > datePublished) ? modified : undefined;
+  return { metadata, article: { headline, datePublished, dateModified } };
 }
 
 /** Rutas marcadas noindex en el panel: llevan <meta name="robots" content="noindex"> y no salen en sitemap.xml. */

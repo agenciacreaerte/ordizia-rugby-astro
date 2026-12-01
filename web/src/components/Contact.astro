@@ -4,7 +4,7 @@ import Icon from './Icon.astro';
 import FormFooter from './FormFooter.astro';
 import { formMessages } from '../../../shared/formMessages';
 import { pageContent } from '../lib/content';
-import { text, translator, type Language } from '../lib/i18n';
+import { l10n, text, translator, type Language } from '../lib/i18n';
 
 interface Props { lang: Language }
 const { lang } = Astro.props;
@@ -42,7 +42,7 @@ const card = 'bg-white p-8 rounded-xl shadow-sm flex items-start gap-4';
             <p>Prensa: <a class="text-ordizia-blue underline" href={`mailto:${pressEmail}`}>{pressEmail}</a></p>
           </div>
         </div>
-        {phone && <div class={card}><Icon name="phone" class="text-ordizia-red shrink-0" /><div><h2 class="font-display text-xl font-bold uppercase mb-2">Teléfono</h2><a href={`tel:${phone.replace(/[^+\d]/g, '')}`} class="text-ordizia-blue underline">{phone}</a></div></div>}
+        {phone && <div class={card}><Icon name="phone" class="text-ordizia-red shrink-0" /><div><h2 class="font-display text-xl font-bold uppercase mb-2">{l10n(lang, 'Teléfono', 'Telefonoa', 'Phone')}</h2><a href={`tel:${phone.replace(/[^+\d]/g, '')}`} class="text-ordizia-blue underline">{phone}</a></div></div>}
         {schedule && <div class={card}><Icon name="clock" class="text-ordizia-blue shrink-0" /><div><h2 class="font-display text-xl font-bold uppercase mb-2">Horario</h2><p class="text-gray-600 whitespace-pre-line">{schedule}</p></div></div>}
       </div>
       <div class="bg-white p-8 md:p-10 rounded-xl shadow-lg">

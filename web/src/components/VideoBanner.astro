@@ -3,6 +3,11 @@
 import VisibleVideo from './VisibleVideo.astro';
 import { safeWebUrl } from '../../../shared/safeUrls';
 import { settings } from '../lib/content';
+import { imageSize } from '../lib/imageSize';
+import { DEFAULT_LANG, l10n, type Language } from '../lib/i18n';
+
+interface Props { lang?: Language }
+const { lang = DEFAULT_LANG } = Astro.props;
 
 const desktop = safeWebUrl(settings.promo_video_desktop) || safeWebUrl(settings.promo_video_mobile);
 const mobile = safeWebUrl(settings.promo_video_mobile) || desktop;
@@ -10,12 +15,12 @@ const link = safeWebUrl(settings.promo_video_link);
 const isImage = (source: string) => /\.(?:jpe?g|png|webp|gif|avif)(?:[?#]|$)/i.test(source);
 const poster = (source: string) => /\/promo-(?:mobile|desktop)-v1\.mp4(?:[?#]|$)/.test(source) ? '/assets/home/promo-poster-v1.jpg' : undefined;
 const Wrapper = link ? 'a' : 'div';
-const wrapperProps = link ? { href: link, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Más información sobre el vídeo', class: 'block' } : {};
+const wrapperProps = link ? { href: link, target: '_blank', rel: 'noopener noreferrer', 'aria-label': l10n(lang, 'Más información sobre el vídeo', 'Bideoari buruzko informazio gehiago', 'More information about the video'), class: 'block' } : {};
 ---
 {desktop && <div class="w-full bg-black overflow-hidden">
   <Wrapper {...wrapperProps}>
     {isImage(desktop) || isImage(mobile)
-      ? <picture><source media="(max-width: 767px)" srcset={mobile} /><img class="w-full h-auto object-cover block" src={desktop} alt="Promoción de Ordizia Rugby" loading="lazy" /></picture>
-      : <VisibleVideo class="w-full aspect-video" src={desktop} srcMobile={mobile} label="Vídeo promocional del club" poster={poster(desktop)} />}
+      ? <picture><source media="(max-width: 767px)" srcset={mobile} /><img class="w-full h-auto object-cover block" src={desktop} width={imageSize(desktop)?.width} height={imageSize(desktop)?.height} alt={l10n(lang, 'Promoción de Ordizia Rugby', 'Ordizia Rugbyren promozioa', 'Ordizia Rugby promotion')} loading="lazy" /></picture>
+      : <VisibleVideo class="w-full aspect-video" src={desktop} srcMobile={mobile} label={l10n(lang, 'Vídeo promocional del club', 'Klubaren promozio-bideoa', 'Club promotional video')} poster={poster(desktop)} />}
   </Wrapper>
 </div>}

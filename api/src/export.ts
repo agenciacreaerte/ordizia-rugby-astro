@@ -3,6 +3,8 @@
 // mediaAlt: texto alternativo de la biblioteca (tabla media) por URL /media/<clave>, solo de los archivos que lo tienen.
 // L9: solo las noticias publicadas y fuera de la papelera (sin el campo status); seo: título, descripción, imagen y noindex por
 // noticia (publicada) y página fija, en cada idioma: { news: { "<id>": { es: {...} } }, page: { HOME: { eu: {...} } } }.
+// L10: updated = fecha ISO de la última revisión guardada de cada noticia publicada y de cada página (pages_content.slug), para
+// el lastmod del sitemap y dateModified: { news: { "<id>": "2026-12-01T…" }, page: { history: "…" } }.
 import { json } from '../../shared/http';
 import { PUBLIC_SETTING_KEYS, TABLES, type ContentTable } from '../../shared/contentContract';
 import type { Env } from './index';
@@ -58,5 +60,10 @@ export async function exportContent(env: Env): Promise<Response> {
     if (row.noindex) entry.noindex = true;
     (seo[row.type][row.item_id] ??= {})[row.lang] = entry;
   }
-  return json({ schemaVersion: 1, exportedAt: new Date().toISOString(), tables, settings, media: await mediaKeys(env.MEDIA), mediaAlt, seo });
+  const revised = await env.DB.prepare(`SELECT type, item_id, MAX(created_at) AS at FROM revisions
+    WHERE type='page' OR item_id IN (SELECT CAST(id AS TEXT) FROM news ${WHERE.news}) GROUP BY type, item_id ORDER BY type, item_id`)
+    .all<{ type: 'news' | 'page'; item_id: string; at: number }>();
+  const updated: Record<'news' | 'page', Record<string, string>> = { news: {}, page: {} };
+  for (const row of revised.results) updated[row.type][row.item_id] = new Date(row.at).toISOString();
+  return json({ schemaVersion: 1, exportedAt: new Date().toISOString(), tables, settings, media: await mediaKeys(env.MEDIA), mediaAlt, seo, updated });
 }

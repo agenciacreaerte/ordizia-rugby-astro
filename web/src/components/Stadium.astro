@@ -3,7 +3,8 @@
 import Icon from './Icon.astro';
 import { sanitizeArticleHtml } from '../../../shared/sanitizeHtml';
 import { pageContent } from '../lib/content';
-import { text, translator, type Language } from '../lib/i18n';
+import { imageSize } from '../lib/imageSize';
+import { l10n, text, translator, type Language } from '../lib/i18n';
 
 interface Props { lang: Language }
 const { lang } = Astro.props;
@@ -14,15 +15,15 @@ const getText = (field: unknown, key: string) => text(field, lang) || t(key);
 const richContent = sanitizeArticleHtml(text(data?.content, lang));
 const features = [
   { icon: 'users', iconClass: 'bg-blue-50 text-ordizia-blue', label: 'stadium.capacity', value: '3.000' },
-  { icon: 'layers', iconClass: 'bg-green-50 text-green-600', label: 'stadium.surface', value: 'Sint.' },
+  { icon: 'layers', iconClass: 'bg-green-50 text-green-600', label: 'stadium.surface', value: l10n(lang, 'Sint.', 'Sint.', 'Synthetic') },
   { icon: 'calendar', iconClass: 'bg-orange-50 text-orange-600', label: 'stadium.renovation', value: '2019' },
   { icon: 'maximize', iconClass: 'bg-red-50 text-ordizia-red', label: 'stadium.reform', value: '2010' },
-  { icon: 'armchair', iconClass: 'bg-gray-100 text-gray-600', label: 'stadium.distribution', value: 'Tribuna + Pista', wide: true },
+  { icon: 'armchair', iconClass: 'bg-gray-100 text-gray-600', label: 'stadium.distribution', value: l10n(lang, 'Tribuna + Pista', 'Harmailak + pista', 'Stand + track'), wide: true },
 ];
 ---
 <div class="bg-gray-50 min-h-screen">
   <div class="relative h-[60vh] min-h-[400px] w-full overflow-hidden">
-    <img src={heroImage} alt="Estadio Altamira" fetchpriority="high" class="w-full h-full object-cover" />
+    <img src={heroImage} width={imageSize(heroImage)?.width} height={imageSize(heroImage)?.height} alt={l10n(lang, 'Estadio Altamira', 'Altamira estadioa', 'Altamira Stadium')} fetchpriority="high" class="w-full h-full object-cover" />
     <div class="absolute inset-0 bg-gradient-to-t from-ordizia-dark via-ordizia-dark/40 to-transparent"></div>
     <div class="absolute bottom-0 left-0 w-full p-6 md:p-12 z-10">
       <div class="container mx-auto">
@@ -64,8 +65,8 @@ const features = [
             <h2 class="font-display text-2xl font-bold text-gray-800 uppercase">{t('stadium.location_title')}</h2>
           </div>
           <div class="aspect-square w-full rounded-xl overflow-hidden shadow-inner border border-gray-200 mb-6 relative group">
-            <iframe title="Mapa del Estadio de Altamira" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2915.4388228015573!2d-2.175269288690422!3d43.053237471016466!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd50373f9746a61f%3A0xad8233f59d668d74!2sEstadio%20de%20Altamira!5e0!3m2!1ses!2ses!4v1764022644989!5m2!1ses!2ses" width="100%" height="100%" style="border: 0" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="grayscale hover:grayscale-0 transition-all duration-500"></iframe>
-            <div class="absolute top-2 right-2 bg-white/90 backdrop-blur text-xs font-bold px-2 py-1 rounded shadow pointer-events-none">Barrio Altamira</div>
+            <iframe title={l10n(lang, 'Mapa del Estadio de Altamira', 'Altamira estadioaren mapa', 'Map of Altamira Stadium')} src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2915.4388228015573!2d-2.175269288690422!3d43.053237471016466!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd50373f9746a61f%3A0xad8233f59d668d74!2sEstadio%20de%20Altamira!5e0!3m2!1ses!2ses!4v1764022644989!5m2!1ses!2ses" width="100%" height="100%" style="border: 0" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="grayscale hover:grayscale-0 transition-all duration-500"></iframe>
+            <div class="absolute top-2 right-2 bg-white/90 backdrop-blur text-xs font-bold px-2 py-1 rounded shadow pointer-events-none">{l10n(lang, 'Barrio Altamira', 'Altamira auzoa', 'Altamira district')}</div>
           </div>
           <div class="space-y-4">
             <div class="bg-gray-50 p-4 rounded-lg">

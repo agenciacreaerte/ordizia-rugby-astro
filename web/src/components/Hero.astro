@@ -5,7 +5,8 @@ import VisibleVideo from './VisibleVideo.astro';
 import { pagePaths } from '../../../shared/routes';
 import { safeWebUrl } from '../../../shared/safeUrls';
 import { hero, settings } from '../lib/content';
-import { localePath, strictText, text, translator, type Language } from '../lib/i18n';
+import { imageSize } from '../lib/imageSize';
+import { l10n, localePath, strictText, text, translator, type Language } from '../lib/i18n';
 
 interface Props { lang: Language }
 const { lang } = Astro.props;
@@ -32,7 +33,7 @@ const mobile = pick(true);
 
 const readMatch = (prefix: string, primary: boolean) => ({
   date: settings[`${prefix}_date`] || (primary ? (lang === 'eu' ? 'Zehazteko' : lang === 'en' ? 'To be confirmed' : 'Por confirmar') : ''),
-  opponent: settings[`${prefix}_opponent`] || 'RIVAL',
+  opponent: settings[`${prefix}_opponent`] || l10n(lang, 'RIVAL', 'AURKARIA', 'OPPONENT'),
   isHome: settings[`${prefix}_is_home`] !== 'false',
   ordiziaLogo: safeWebUrl(settings[`${prefix}_ordizia_logo`]) || DEFAULT_LOGO,
   opponentLogo: safeWebUrl(settings[`${prefix}_opponent_logo`]) || DEFAULT_LOGO,
@@ -50,7 +51,7 @@ const heroLang = (key: HeroKey) => lang !== 'eu' && text(hero?.[key], lang) && t
   <div class="absolute inset-0 z-0">
     {[{ media: mobile, cls: 'md:hidden' }, { media: desktop, cls: 'hidden md:block' }].map(({ media, cls }) => media.type === 'video'
       ? <VisibleVideo src={media.url} poster={HERO_POSTER} class={`w-full h-full opacity-60 ${cls}`} label="Ordizia Rugby" />
-      : <img src={media.url} alt="" class={`w-full h-full object-cover opacity-60 ${cls}`} />)}
+      : <img src={media.url} width={imageSize(media.url)?.width} height={imageSize(media.url)?.height} alt="" class={`w-full h-full object-cover opacity-60 ${cls}`} />)}
   </div>
   <div class="absolute inset-0 bg-gradient-to-t from-ordizia-dark via-ordizia-dark/60 to-transparent md:bg-gradient-to-r md:from-ordizia-dark/90 md:via-ordizia-dark/40 z-0"></div>
   <div class="relative z-10 container mx-auto px-4 flex flex-col lg:flex-row lg:items-center justify-between gap-10 flex-grow py-12">
@@ -85,7 +86,7 @@ const heroLang = (key: HeroKey) => lang !== 'eu' && text(hero?.[key], lang) && t
               {index === 1 && <div class="text-center px-2 shrink-0"><span class="block font-display text-3xl font-bold text-gray-500">VS</span><span class="text-[9px] text-gray-500 mt-1 block uppercase">{match.isHome ? 'Altamira' : t('hero.visitor')}</span></div>}
               <div class="text-center flex-1 min-w-0">
                 <div class="w-14 h-14 md:w-16 md:h-16 bg-white rounded-full flex items-center justify-center mb-2 mx-auto ring-2 ring-gray-100 shadow-lg p-2 overflow-hidden">
-                  <img src={team.logo} alt={team.name} class="w-full h-full object-contain" data-fallback={DEFAULT_LOGO} />
+                  <img src={team.logo} width={imageSize(team.logo)?.width} height={imageSize(team.logo)?.height} alt={team.name} class="w-full h-full object-contain" data-fallback={DEFAULT_LOGO} />
                 </div>
                 <span class="font-bold text-gray-800 block text-[10px] md:text-xs truncate uppercase">{team.name}</span>
               </div>

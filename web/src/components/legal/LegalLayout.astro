@@ -1,5 +1,5 @@
 ---
-// Envoltorio común de legal/*.tsx: tarjeta blanca con título y cuerpo «prose». El cuerpo legal solo existe en español (lang="es" también en /eu y /en).
+// Envoltorio común de legal/*.tsx: tarjeta blanca con título y cuerpo «prose». Desde L10 el cuerpo legal está traducido (hereda el lang de la página).
 interface Props { title: string; border: string }
 const { title, border } = Astro.props;
 ---
@@ -7,7 +7,7 @@ const { title, border } = Astro.props;
   <div class="container mx-auto px-4 max-w-4xl">
     <div class="bg-white p-8 md:p-12 rounded-2xl shadow-sm border border-gray-100">
       <h1 class={`font-display text-3xl md:text-5xl font-bold text-ordizia-dark uppercase leading-none mb-8 border-b-4 ${border} pb-4`}>{title}</h1>
-      <div lang="es" class="prose prose-lg text-gray-600 text-justify prose-h2:font-bold prose-h2:text-gray-800 prose-h2:mt-6 prose-h2:mb-2 prose-strong:text-gray-800">
+      <div class="prose prose-lg text-gray-600 text-justify prose-h2:font-bold prose-h2:text-gray-800 prose-h2:mt-6 prose-h2:mb-2 prose-strong:text-gray-800">
         <slot />
       </div>
     </div>

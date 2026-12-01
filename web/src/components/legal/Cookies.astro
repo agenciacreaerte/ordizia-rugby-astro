@@ -1,30 +1,62 @@
 ---
 // legal/Cookies.tsx. El botón abre el aviso de Analytics.astro (solo existe si hay ID de Google Analytics).
+// EU y EN: traducción automática de L10, pendiente de revisión (docs/TRADUCCIONES_PENDIENTES_REVISION.md).
 import LegalLayout from './LegalLayout.astro';
 import { translator, type Language } from '../../lib/i18n';
 interface Props { lang: Language }
-const t = translator(Astro.props.lang);
+const { lang } = Astro.props;
+const t = translator(lang);
+const copy = {
+  es: {
+    intro: ['La web de ', ' guarda preferencias de idioma en el almacenamiento local del navegador. La administración utiliza una sesión de autenticación para gestionar el contenido. Si el club configura Google Analytics, la analítica solo se carga tras aceptar su uso.'],
+    what: '¿Qué son las cookies?',
+    whatText: 'Una cookie es un pequeño fichero de texto que los sitios web almacenan en su ordenador o dispositivo móvil cuando los visita. Permiten al sitio web recordar sus acciones y preferencias (como inicio de sesión, idioma, tamaño de letra y otras preferencias de visualización) durante un período de tiempo.',
+    types: 'Tipos de cookies utilizadas',
+    items: [['Cookies técnicas:', 'Son aquellas imprescindibles para el funcionamiento de la web.'], ['Analítica opcional:', 'Google Analytics permite medir el uso de la web cuando está configurado y has dado tu consentimiento.'], ['Servicios externos:', 'Los enlaces a redes sociales, la tienda y las retransmisiones pueden abrir servicios externos, que aplican sus propias políticas de privacidad y cookies.']],
+    manage: 'Administración de las cookies', button: 'Cambiar preferencias de analítica',
+    browsers: 'Puede usted permitir, bloquear o eliminar las cookies instaladas en su equipo mediante la configuración de las opciones del navegador instalado en su ordenador:',
+    disable: 'Si decide desactivar las cookies, es posible que algunas partes de nuestro sitio web no funcionen correctamente.',
+  },
+  eu: {
+    intro: ['', 'ren webguneak hizkuntza-hobespenak gordetzen ditu nabigatzailearen tokiko biltegian. Administrazioak autentifikazio-saio bat erabiltzen du edukia kudeatzeko. Klubak Google Analytics konfiguratzen badu, analitika haren erabilera onartu ondoren baino ez da kargatzen.'],
+    what: 'Zer dira cookieak?',
+    whatText: 'Cookiea testu-fitxategi txiki bat da, webguneek zure ordenagailuan edo gailu mugikorrean gordetzen dutena haiek bisitatzen dituzunean. Horri esker, webguneak zure ekintzak eta hobespenak (saio-hasiera, hizkuntza, letra-tamaina eta bistaratzeko beste hobespen batzuk, adibidez) gogora ditzake denbora jakin batean.',
+    types: 'Erabilitako cookie motak',
+    items: [['Cookie teknikoak:', 'Webguneak funtzionatzeko ezinbestekoak direnak.'], ['Aukerako analitika:', 'Google Analyticsek webgunearen erabilera neurtzeko aukera ematen du, konfiguratuta dagoenean eta zuk baimena eman duzunean.'], ['Kanpoko zerbitzuak:', 'Sare sozialetarako, dendarako eta emanaldietarako estekek kanpoko zerbitzuak ireki ditzakete, eta horiek beren pribatutasun- eta cookie-politikak aplikatzen dituzte.']],
+    manage: 'Cookieen kudeaketa', button: 'Aldatu analitikaren hobespenak',
+    browsers: 'Zure ekipoan instalatutako cookieak baimendu, blokeatu edo ezaba ditzakezu, ordenagailuan instalatuta duzun nabigatzailearen aukerak konfiguratuta:',
+    disable: 'Cookieak desaktibatzea erabakitzen baduzu, baliteke gure webguneko zati batzuek behar bezala ez funtzionatzea.',
+  },
+  en: {
+    intro: ['The ', " website stores language preferences in the browser's local storage. The administration area uses an authentication session to manage content. If the club sets up Google Analytics, analytics only loads after you accept its use."],
+    what: 'What are cookies?',
+    whatText: 'A cookie is a small text file that websites store on your computer or mobile device when you visit them. Cookies allow the website to remember your actions and preferences (such as login, language, font size and other display preferences) over a period of time.',
+    types: 'Types of cookies used',
+    items: [['Technical cookies:', 'Those that are essential for the website to work.'], ['Optional analytics:', 'Google Analytics measures how the website is used when it is set up and you have given your consent.'], ['External services:', 'Links to social networks, the shop and broadcasts may open external services, which apply their own privacy and cookie policies.']],
+    manage: 'Managing cookies', button: 'Change analytics preferences',
+    browsers: 'You can allow, block or delete the cookies installed on your device by changing the settings of the browser installed on your computer:',
+    disable: 'If you decide to disable cookies, some parts of our website may not work properly.',
+  },
+}[lang];
 ---
 <LegalLayout title={t('legal.cookies_title')} border="border-ordizia-blue">
-  <p>La web de <strong>ORDIZIA RUGBY ELKARTEA</strong> guarda preferencias de idioma en el almacenamiento local del navegador. La administración utiliza una sesión de autenticación para gestionar el contenido. Si el club configura Google Analytics, la analítica solo se carga tras aceptar su uso.</p>
-  <h2>¿Qué son las cookies?</h2>
-  <p>Una cookie es un pequeño fichero de texto que los sitios web almacenan en su ordenador o dispositivo móvil cuando los visita. Permiten al sitio web recordar sus acciones y preferencias (como inicio de sesión, idioma, tamaño de letra y otras preferencias de visualización) durante un período de tiempo.</p>
-  <h2>Tipos de cookies utilizadas</h2>
+  <p>{copy.intro[0]}<strong>ORDIZIA RUGBY ELKARTEA</strong>{copy.intro[1]}</p>
+  <h2>{copy.what}</h2>
+  <p>{copy.whatText}</p>
+  <h2>{copy.types}</h2>
   <ul>
-    <li><strong>Cookies técnicas:</strong> Son aquellas imprescindibles para el funcionamiento de la web.</li>
-    <li><strong>Analítica opcional:</strong> Google Analytics permite medir el uso de la web cuando está configurado y has dado tu consentimiento.</li>
-    <li><strong>Servicios externos:</strong> Los enlaces a redes sociales, la tienda y las retransmisiones pueden abrir servicios externos, que aplican sus propias políticas de privacidad y cookies.</li>
+    {copy.items.map(([label, value]) => <li><strong>{label}</strong> {value}</li>)}
   </ul>
-  <h2>Administración de las cookies</h2>
-  <button type="button" class="border border-gray-300 rounded-lg px-4 py-2 font-bold text-ordizia-blue hover:bg-gray-50 transition-colors" data-analytics-preferences>Cambiar preferencias de analítica</button>
-  <p>Puede usted permitir, bloquear o eliminar las cookies instaladas en su equipo mediante la configuración de las opciones del navegador instalado en su ordenador:</p>
+  <h2>{copy.manage}</h2>
+  <button type="button" class="border border-gray-300 rounded-lg px-4 py-2 font-bold text-ordizia-blue hover:bg-gray-50 transition-colors" data-analytics-preferences>{copy.button}</button>
+  <p>{copy.browsers}</p>
   <ul>
     <li>Chrome</li>
     <li>Explorer / Edge</li>
     <li>Firefox</li>
     <li>Safari</li>
   </ul>
-  <p class="mt-4 text-sm text-gray-500">Si decide desactivar las cookies, es posible que algunas partes de nuestro sitio web no funcionen correctamente.</p>
+  <p class="mt-4 text-sm text-gray-500">{copy.disable}</p>
 </LegalLayout>
 
 <script>

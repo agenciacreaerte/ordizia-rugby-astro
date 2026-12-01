@@ -6,6 +6,11 @@
 // el del texto mostrado con el respaldo es → eu → en); hreflang (es/eu/en/x-default) exacto, recíproco y apuntando a archivos existentes.
 // L9 (SEO del panel, content.seo): el <title>, la descripción, og:title/og:description y og:image son los guardados; lo marcado noindex
 // lleva <meta name="robots" content="noindex">, sin JSON-LD, y no sale en sitemap.xml.
+// L10 (Open Graph y SEO técnico): og:type (article en noticias, con article:published_time = datePublished), og:site_name, og:locale
+// del idioma y og:locale:alternate = los otros idiomas de hreflang; og:image absoluta con ancho, alto y alt; Twitter summary_large_image
+// con imagen y alt; theme-color, favicon y apple-touch-icon; JSON-LD con logo del club, WebSite en la portada y NewsArticle con
+// autor e imagen; todas las <img src> con alt, width y height; sitemap con <lastmod> válido (no futuro) en todas las noticias.
+// El número de noticias por idioma no está fijo: sale de content.json (con las traducciones de L10 hay 18 en cada idioma).
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -43,6 +48,8 @@ const foundAlternates = new Map();
 const unescape = value => value.replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, code) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#x27': "'" })[code]);
 const metaContent = (html, attribute, name) => { const match = html.match(new RegExp(`<meta ${attribute}="${name}" content="([^"]*)"`)); return match ? unescape(match[1]) : null; };
 let seoChecked = 0;
+const LOCALE = { es: 'es_ES', eu: 'eu_ES', en: 'en_GB' };
+const metaAll = (html, attribute, name) => [...html.matchAll(new RegExp(`<meta ${attribute}="${name}" content="([^"]*)"`, 'g'))].map(match => unescape(match[1]));
 
 function checkPage(path, { article = false, lang, alternates, seo }) {
   const file = fileFor(path);
@@ -74,12 +81,35 @@ function checkPage(path, { article = false, lang, alternates, seo }) {
       if (!page || page.url !== canonical || page['@id'] !== canonical || !page.name || !page.description) errors.push(`${path}: JSON-LD de la página incompleto`);
       if (page && page.inLanguage !== lang) errors.push(`${path}: inLanguage ${page.inLanguage} ≠ ${lang}`);
       if (article && (!page?.headline || !page?.datePublished)) errors.push(`${path}: NewsArticle sin headline o datePublished`);
+      if (article && (page?.author?.['@type'] !== 'Organization' || !page?.author?.name || !/^https:\/\//.test(page?.image ?? ''))) errors.push(`${path}: NewsArticle sin autor o imagen absoluta`);
+      if (article && page?.datePublished && metaContent(html, 'property', 'article:published_time') !== page.datePublished) errors.push(`${path}: article:published_time ≠ datePublished`);
+      if (!data['@graph']?.find(node => node['@type'] === 'SportsOrganization')?.logo) errors.push(`${path}: JSON-LD sin logo del club`);
+      const website = data['@graph']?.some(node => node['@type'] === 'WebSite');
+      if (website !== (!article && (path === '/' || path === '/eu' || path === '/en'))) errors.push(`${path}: WebSite en JSON-LD ${website ? 'fuera de la portada' : 'falta en la portada'}`);
     } catch (error) { errors.push(`${path}: JSON-LD no válido (${error.message})`); }
   }
   for (const property of ['og:title', 'og:description', 'og:url', 'og:image']) if (!new RegExp(`<meta property="${property}" content="[^"]+"`).test(html)) errors.push(`${path}: falta ${property}`);
   if (seo?.noindex) { if (metaContent(html, 'name', 'robots') !== 'noindex') errors.push(`${path}: marcada noindex sin <meta name="robots" content="noindex">`); }
   else if (!/<meta name="robots" content="index, follow/.test(html)) errors.push(`${path}: robots no indexable`);
   if (!/<title>[^<]+<\/title>/.test(html)) errors.push(`${path}: sin <title>`);
+  // Open Graph, Twitter y cabecera (L10).
+  if (metaContent(html, 'property', 'og:type') !== (article ? 'article' : 'website')) errors.push(`${path}: og:type ≠ ${article ? 'article' : 'website'}`);
+  if (article && !/^\d{4}-\d{2}-\d{2}T/.test(metaContent(html, 'property', 'article:published_time') ?? '')) errors.push(`${path}: falta article:published_time`);
+  if (!article && /property="article:/.test(html)) errors.push(`${path}: article:* fuera de una noticia`);
+  if (metaContent(html, 'property', 'og:url') !== canonical) errors.push(`${path}: og:url ≠ canonical`);
+  if (!metaContent(html, 'property', 'og:site_name')) errors.push(`${path}: falta og:site_name`);
+  if (metaContent(html, 'property', 'og:locale') !== LOCALE[lang]) errors.push(`${path}: og:locale ≠ ${LOCALE[lang]}`);
+  const wantedAlt = Object.keys(alternates).filter(code => code !== 'x-default' && code !== lang).map(code => LOCALE[code]).sort();
+  if (JSON.stringify(metaAll(html, 'property', 'og:locale:alternate').sort()) !== JSON.stringify(wantedAlt)) errors.push(`${path}: og:locale:alternate ≠ ${wantedAlt.join(',')}`);
+  if (!alternates['x-default']) errors.push(`${path}: hreflang sin x-default`);
+  const ogImage = metaContent(html, 'property', 'og:image') ?? '';
+  if (!ogImage.startsWith(`${SITE}/`)) errors.push(`${path}: og:image no absoluta (${ogImage})`);
+  for (const property of ['og:image:width', 'og:image:height']) if (!/^[1-9]\d*$/.test(metaContent(html, 'property', property) ?? '')) errors.push(`${path}: falta ${property}`);
+  if (!metaContent(html, 'property', 'og:image:alt')) errors.push(`${path}: falta og:image:alt`);
+  if (metaContent(html, 'name', 'twitter:card') !== 'summary_large_image') errors.push(`${path}: twitter:card ≠ summary_large_image`);
+  for (const name of ['twitter:title', 'twitter:description', 'twitter:image', 'twitter:image:alt']) if (!metaContent(html, 'name', name)) errors.push(`${path}: falta ${name}`);
+  if (!metaContent(html, 'name', 'theme-color')) errors.push(`${path}: falta theme-color`);
+  if (!/<link rel="icon" type="image\/png" sizes="192x192" href="\/icons\/apple-touch-icon.png"/.test(html) || !/<link rel="apple-touch-icon" href="\/icons\/apple-touch-icon.png"/.test(html)) errors.push(`${path}: falta favicon PNG o apple-touch-icon`);
   if (seo) {
     seoChecked++;
     const title = unescape(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
@@ -123,7 +153,13 @@ const sitemapFile = join(dist, 'sitemap.xml');
 const wanted = [...expected].filter(([, page]) => !page.seo?.noindex).map(([path]) => `${SITE}${path}`);
 if (!existsSync(sitemapFile)) errors.push('Falta sitemap.xml');
 else {
-  const locs = [...readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  const sitemap = readFileSync(sitemapFile, 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  // lastmod (L10): fecha ISO válida y no futura; obligatoria en las noticias.
+  for (const [, loc, lastmod] of sitemap.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)) {
+    if (lastmod && (Number.isNaN(Date.parse(lastmod)) || Date.parse(lastmod) > Date.now() + 86400000)) errors.push(`sitemap.xml: lastmod no válido en ${loc} (${lastmod})`);
+    if (!lastmod && /\/noticias\/\d+$/.test(loc)) errors.push(`sitemap.xml: noticia sin lastmod (${loc})`);
+  }
   for (const url of wanted) if (!locs.includes(url)) errors.push(`sitemap.xml: falta ${url}`);
   for (const url of locs) if (!wanted.includes(url)) errors.push(`sitemap.xml: sobra ${url}`);
 }
@@ -149,6 +185,8 @@ for (const file of htmlFiles) {
     if (!/\bsrc=/.test(match[1]) && !/type="application\/ld\+json"/.test(match[1]) && match[2].trim()) errors.push(`${file}: script en línea`);
   }
   if (/\son[a-z]+="/.test(html)) errors.push(`${file}: manejador de eventos en línea`);
+  // Imágenes (L10): alt, width y height en toda <img> con src (el visor de Fotos no tiene src hasta que se abre).
+  for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) if (/\ssrc="/.test(tag) && !(/\salt="/.test(tag) && /\swidth="\d+"/.test(tag) && /\sheight="\d+"/.test(tag))) errors.push(`${file}: <img> sin alt, width o height (${tag.match(/src="([^"]*)"/)[1]})`);
   for (const match of html.matchAll(/\s(?:href|src|poster|data-src|data-src-mobile|data-fallback|data-photo)="(\/[^"/][^"]*|\/)"/g)) {
     if (match[1] !== '/admin' && !exists(match[1])) missing.add(match[1]);
   }
@@ -159,4 +197,4 @@ if (errors.length) { console.error(`check-dist: ${errors.length} errores\n- ${er
 const prefixOf = path => path.match(/^\/(eu|en)(?:\/|$)/)?.[1] ?? 'es';
 const count = lang => [...expected].filter(([path]) => prefixOf(path) === lang).reduce((sum, [, page]) => { sum[page.article ? 1 : 0]++; return sum; }, [0, 0]);
 const perLang = LANGS.map(lang => { const [pages, articles] = count(lang); return `${lang === 'es' ? 'raíz (ES)' : `/${lang}`}: ${pages} rutas + ${articles} noticias`; }).join('; ');
-console.log(`check-dist OK: ${expected.size} páginas con un <h1>, canonical, lang, JSON-LD y hreflang recíproco (${perLang}); 404.html; sitemap con ${wanted.length} URLs (${expected.size - wanted.length} noindex fuera); SEO del panel comprobado en ${seoChecked} páginas; ${htmlFiles.length} HTML sin scripts en línea ni enlaces internos rotos.`);
+console.log(`check-dist OK: ${expected.size} páginas con un <h1>, canonical, lang, JSON-LD, Open Graph/Twitter completos y hreflang recíproco con x-default (${perLang}); 404.html; sitemap con ${wanted.length} URLs (${expected.size - wanted.length} noindex fuera); SEO del panel comprobado en ${seoChecked} páginas; ${htmlFiles.length} HTML sin scripts en línea ni enlaces internos rotos.`);

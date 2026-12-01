@@ -1,16 +1,17 @@
 ---
 // Analytics.tsx: Google Analytics solo tras aceptar; sin ID válido no se genera nada (hoy el ID está vacío).
-interface Props { measurementId: string }
-const { measurementId } = Astro.props;
+import { DEFAULT_LANG, l10n, localePath, type Language } from '../lib/i18n';
+interface Props { measurementId: string; lang?: Language }
+const { measurementId, lang = DEFAULT_LANG } = Astro.props;
 const enabled = /^G-[A-Z0-9]{4,20}$/.test(measurementId);
 ---
 {enabled && <>
-  <aside aria-label="Preferencias de analítica" class="fixed bottom-4 inset-x-4 z-50 max-w-xl mx-auto bg-white rounded-xl border border-gray-200 p-5 shadow-xl" data-analytics={measurementId} hidden>
-    <p class="text-sm text-gray-700">Podemos usar Google Analytics para conocer el uso de la web. Puedes aceptar o rechazar la analítica y cambiar tu elección en la política de cookies.</p>
+  <aside aria-label={l10n(lang, 'Preferencias de analítica', 'Analitikaren hobespenak', 'Analytics preferences')} class="fixed bottom-4 inset-x-4 z-50 max-w-xl mx-auto bg-white rounded-xl border border-gray-200 p-5 shadow-xl" data-analytics={measurementId} hidden>
+    <p class="text-sm text-gray-700">{l10n(lang, 'Podemos usar Google Analytics para conocer el uso de la web. Puedes aceptar o rechazar la analítica y cambiar tu elección en la política de cookies.', 'Google Analytics erabil dezakegu webgunearen erabilera ezagutzeko. Analitika onartu edo baztertu dezakezu, eta zure aukera cookie-politikan alda dezakezu.', 'We may use Google Analytics to understand how the website is used. You can accept or reject analytics and change your choice in the cookie policy.')}</p>
     <div class="flex flex-wrap gap-3 mt-4">
-      <button type="button" data-choice="denied" class="px-4 py-2 border rounded-lg font-bold">Rechazar</button>
-      <button type="button" data-choice="granted" class="px-4 py-2 bg-ordizia-red hover:bg-red-700 text-white rounded-lg font-bold">Aceptar analítica</button>
-      <a href="/cookies" class="px-4 py-2 underline">Política de cookies</a>
+      <button type="button" data-choice="denied" class="px-4 py-2 border rounded-lg font-bold">{l10n(lang, 'Rechazar', 'Baztertu', 'Reject')}</button>
+      <button type="button" data-choice="granted" class="px-4 py-2 bg-ordizia-red hover:bg-red-700 text-white rounded-lg font-bold">{l10n(lang, 'Aceptar analítica', 'Onartu analitika', 'Accept analytics')}</button>
+      <a href={localePath('/cookies', lang)} class="px-4 py-2 underline">{l10n(lang, 'Política de cookies', 'Cookie politika', 'Cookie policy')}</a>
     </div>
   </aside>
   <script>

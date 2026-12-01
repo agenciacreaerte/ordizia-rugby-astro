@@ -4,11 +4,14 @@
 // - 0 URLs de supabase.co, workers.dev o cloudinary en la D1.
 // - La tabla media (biblioteca del panel) tiene una fila por objeto, con su tipo y tamaño.
 // - L9: las noticias importadas están publicadas y fuera de la papelera; revisions (≤ 20 por elemento) y seo existen y son válidas.
+// - L10: los ajustes traducidos por scripts/apply-translations.mjs (translations-l10.mjs) valen el del volcado o su traducción.
+//   Las traducciones de noticias, portada y páginas no cambian ningún recuento (mismas filas; solo campos de idioma).
 // - Los objetos descargados por /media del wrangler dev de api (lo arranca si no está en marcha) tienen el SHA-256 de los archivos.
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
+import { settings as translatedSettings } from './translations-l10.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const prepared = resolve(process.argv[2] ?? resolve(root, process.env.ORDIZIA_PREPARED ?? '../Ordizia_Rugby/artifacts/migration/prepared'));
@@ -43,7 +46,7 @@ let settingsOk = 0;
 for (const { key, value } of expected.app_settings) {
   if (key.startsWith('hero_')) continue;
   const want = typeof value === 'string' ? value.replaceAll(OLD_MEDIA, '/media/') : value;
-  if (settings[key] !== want) errors.push(`app_settings.${key}: ${JSON.stringify(settings[key])} ≠ ${JSON.stringify(want)}`);
+  if (settings[key] !== want && settings[key] !== translatedSettings[key]) errors.push(`app_settings.${key}: ${JSON.stringify(settings[key])} ≠ ${JSON.stringify(want)}`);
   else settingsOk++;
 }
 

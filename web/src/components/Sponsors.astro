@@ -3,7 +3,8 @@
 import { pagePaths } from '../../../shared/routes';
 import { safeWebUrl } from '../../../shared/safeUrls';
 import { sponsors } from '../lib/content';
-import { translator, type Language, localePath } from '../lib/i18n';
+import { imageSize } from '../lib/imageSize';
+import { l10n, translator, type Language, localePath } from '../lib/i18n';
 
 interface Props { lang: Language }
 const { lang } = Astro.props;
@@ -11,24 +12,27 @@ const t = translator(lang);
 const main = sponsors.find(sponsor => sponsor.tier === 'main');
 const partners = sponsors.filter(sponsor => sponsor.tier === 'partner');
 const PLACEHOLDER = '/assets/club-placeholder.svg';
+// L10: width/height reales para reservar el hueco (CLS); w-auto mantiene el ancho automático del logo principal.
+const size = (src: string) => imageSize(src) ?? undefined;
+const mainLogo = (main && safeWebUrl(main.logo)) || PLACEHOLDER;
 ---
 <div class="py-16 bg-white border-t border-gray-100">
   <div class="container mx-auto px-4 text-center">
     <h2 class="text-gray-500 font-bold tracking-widest uppercase text-xs mb-8 block">{t('sponsors.title')}</h2>
     {main && <div class="flex justify-center mb-12">
       <a href={safeWebUrl(main.url, false) || undefined} target="_blank" rel="noopener noreferrer" class="grayscale hover:grayscale-0 focus-visible:grayscale-0 transition-all duration-500 opacity-80 hover:opacity-100 cursor-pointer block rounded-lg">
-        <img loading="lazy" decoding="async" src={safeWebUrl(main.logo) || PLACEHOLDER} alt={main.name} class="h-24 md:h-32 object-contain mx-auto" />
+        <img loading="lazy" decoding="async" src={mainLogo} width={size(mainLogo)?.width} height={size(mainLogo)?.height} alt={main.name} class="h-24 md:h-32 w-auto object-contain mx-auto" />
         <p class="mt-2 text-xs font-bold text-gray-500 uppercase tracking-widest">{t('sponsors.main')}</p>
       </a>
     </div>}
     <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 items-center justify-center opacity-60">
       {partners.map(partner => <div class="flex justify-center grayscale hover:grayscale-0 hover:opacity-100 focus-within:grayscale-0 transition-all duration-300">
         <a href={safeWebUrl(partner.url, false) || undefined} target="_blank" rel="noopener noreferrer" class="flex flex-col items-center rounded-lg">
-          <img loading="lazy" decoding="async" src={safeWebUrl(partner.logo) || PLACEHOLDER} alt={partner.name} class="h-16 w-32 object-contain" />
+          <img loading="lazy" decoding="async" src={safeWebUrl(partner.logo) || PLACEHOLDER} width={size(safeWebUrl(partner.logo) || PLACEHOLDER)?.width} height={size(safeWebUrl(partner.logo) || PLACEHOLDER)?.height} alt={partner.name} class="h-16 w-32 object-contain" />
         </a>
       </div>)}
     </div>
-    {sponsors.length === 0 && <div class="text-gray-500 text-sm italic">No hay patrocinadores visibles actualmente.</div>}
+    {sponsors.length === 0 && <div class="text-gray-500 text-sm italic">{l10n(lang, 'No hay patrocinadores visibles actualmente.', 'Une honetan ez dago babesle ikusgairik.', 'No sponsors to show at the moment.')}</div>}
     <div class="mt-12">
       <a href={localePath(pagePaths.CONTACT, lang)} class="text-ordizia-blue text-sm font-bold uppercase tracking-wider hover:underline">{t('sponsors.contact')}</a>
     </div>

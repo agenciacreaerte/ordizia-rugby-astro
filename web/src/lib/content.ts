@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 export type Localized = Record<string, string | undefined>;
-export interface NewsItem { id: number; slug: string; title: Localized; date: string; summary: Localized; content: Localized; image: string | null }
+export interface NewsItem { id: number; slug: string; title: Localized; date: string; summary: Localized; content: Localized; image: string | null; created_at?: string | null }
 export interface Sponsor { id: number; name: string; logo: string; url: string | null; tier: 'main' | 'partner' }
 export interface InstagramPost { id: number; html: string; created_at: string }
 export interface GalleryCategory { id: number; title: string; description: string | null; featured_image: string | null; created_at: string | null }
@@ -16,6 +16,7 @@ interface Export {
   settings: Record<string, string>;
   mediaAlt?: Record<string, Localized>;
   seo?: Record<'news' | 'page', Record<string, Record<string, SeoEntry>>>;
+  updated?: Record<'news' | 'page', Record<string, string>>; // L10: última revisión (ISO) por noticia y por slug de página
 }
 /** Datos SEO del panel (L9) para una noticia o página fija en un idioma. */
 export interface SeoEntry { title?: string; description?: string; image?: string; noindex?: boolean }
@@ -42,6 +43,11 @@ export const settings = data.settings;
 export const mediaAlt = (url: string | null, lang: string) => (url && data.mediaAlt?.[url]?.[lang]?.trim()) || '';
 /** SEO del panel (L9): type 'page' con la clave de shared/routes.ts (HOME…) o 'news' con el id; null si no hay datos. */
 export const seoOf = (type: 'news' | 'page', id: string | number, lang: string): SeoEntry | null => data.seo?.[type]?.[String(id)]?.[lang] ?? null;
+/** Última modificación conocida (ISO) de una noticia (su última revisión o, si no tiene, created_at) o de una página (slug de pages_content). */
+export const updatedAt = (type: 'news' | 'page', id: string | number, fallback?: string | null): string | undefined => {
+  const dates = [data.updated?.[type]?.[String(id)], fallback].filter((value): value is string => Boolean(value) && !Number.isNaN(Date.parse(value!)));
+  return dates.length ? new Date(Math.max(...dates.map(value => Date.parse(value)))).toISOString() : undefined;
+};
 export const pageContent = (slug: string): Record<string, any> | null => data.tables.pages_content.find(page => page.slug === slug)?.content ?? null;
 export const siteSettings = {
   site_title_default: settings.site_title_default ?? '',

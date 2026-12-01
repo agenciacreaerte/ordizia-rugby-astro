@@ -4,7 +4,7 @@ import Icon from './Icon.astro';
 import FormFooter from './FormFooter.astro';
 import { formMessages } from '../../../shared/formMessages';
 import { pageContent } from '../lib/content';
-import { translator, type Language } from '../lib/i18n';
+import { l10n, translator, type Language } from '../lib/i18n';
 
 interface Props { lang: Language }
 const { lang } = Astro.props;
@@ -142,10 +142,10 @@ const methods = [
           <div class={`bg-white p-3 rounded-full shadow-sm ${method.color}`}><Icon name={method.icon} size={24} /></div>
           <div class="min-w-0">
             <h3 class="font-bold text-gray-900 mb-2">{t(method.title)}</h3>
-            {index === 0 && <><p class="text-sm text-gray-600 mb-2">Ingresa la cuota elegida en la cuenta de CaixaBank:</p><code class="block bg-gray-200 p-2 rounded text-xs font-mono text-gray-800 break-all select-all">ES14 2100 4227 7122 0014 6882</code></>}
-            {index === 1 && <><p class="text-sm text-gray-600">Solicita información al club para tramitar el alta. Evita enviar documentos de identidad o datos bancarios por mensajería:</p><a href="https://wa.me/34722398246" target="_blank" rel="noopener noreferrer" class="text-lg font-bold text-green-700 block mt-1 hover:underline">722 39 82 46</a></>}
-            {index === 2 && <p class="text-sm text-gray-600">Puedes realizar la gestión presencialmente en el Bar Altamira (junto al estadio).</p>}
-            {index === 3 && <p class="text-sm text-gray-600">Habilitaremos un punto de atención en la entrada durante los <strong>dos primeros partidos en casa</strong>.</p>}
+            {index === 0 && <><p class="text-sm text-gray-600 mb-2">{l10n(lang, 'Ingresa la cuota elegida en la cuenta de CaixaBank:', 'Sartu aukeratutako kuota CaixaBankeko kontu honetan:', 'Pay your chosen fee into this CaixaBank account:')}</p><code class="block bg-gray-200 p-2 rounded text-xs font-mono text-gray-800 break-all select-all">ES14 2100 4227 7122 0014 6882</code></>}
+            {index === 1 && <><p class="text-sm text-gray-600">{l10n(lang, 'Solicita información al club para tramitar el alta. Evita enviar documentos de identidad o datos bancarios por mensajería:', 'Eskatu informazioa klubari alta tramitatzeko. Ez bidali nortasun-agiririk edo banku-daturik mezularitza bidez:', 'Ask the club for information to process your membership. Please do not send identity documents or bank details by messaging app:')}</p><a href="https://wa.me/34722398246" target="_blank" rel="noopener noreferrer" class="text-lg font-bold text-green-700 block mt-1 hover:underline">722 39 82 46</a></>}
+            {index === 2 && <p class="text-sm text-gray-600">{l10n(lang, 'Puedes realizar la gestión presencialmente en el Bar Altamira (junto al estadio).', 'Izapidea aurrez aurre egin dezakezu Altamira tabernan (estadioaren ondoan).', 'You can do it in person at the Altamira Bar (next to the stadium).')}</p>}
+            {index === 3 && <p class="text-sm text-gray-600">{lang === 'eu' ? <>Arreta-gune bat jarriko dugu sarreran, <strong>etxeko lehen bi partidetan</strong>.</> : lang === 'en' ? <>We will set up a help desk at the entrance during the <strong>first two home matches</strong>.</> : <>Habilitaremos un punto de atención en la entrada durante los <strong>dos primeros partidos en casa</strong>.</>}</p>}
           </div>
         </div>)}
       </div>
@@ -153,19 +153,19 @@ const methods = [
 
     <div class="max-w-4xl mx-auto space-y-8">
       <div class="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-r-lg">
-        <h3 class="font-bold text-yellow-800 uppercase mb-3 flex items-center"><Icon name="file-text" size={20} class="mr-2" /> Documentación Necesaria</h3>
-        <p class="text-yellow-800 text-sm mb-2">Para poder pagar la cuota de <strong>parado</strong> o <strong>joven</strong>, es imprescindible presentar:</p>
+        <h3 class="font-bold text-yellow-800 uppercase mb-3 flex items-center"><Icon name="file-text" size={20} class="mr-2" /> {l10n(lang, 'Documentación Necesaria', 'Beharrezko agiriak', 'Required documents')}</h3>
+        <p class="text-yellow-800 text-sm mb-2">{lang === 'eu' ? <><strong>Langabearen</strong> edo <strong>gaztearen</strong> kuota ordaindu ahal izateko, hau aurkeztu behar da nahitaez:</> : lang === 'en' ? <>To pay the <strong>unemployed</strong> or <strong>youth</strong> fee, you must provide:</> : <>Para poder pagar la cuota de <strong>parado</strong> o <strong>joven</strong>, es imprescindible presentar:</>}</p>
         <ul class="list-disc list-inside text-yellow-800 text-sm pl-4">
-          <li>Copia del DNI (ambos casos).</li>
-          <li>Certificado de desempleo correspondiente (solo parados).</li>
+          <li>{l10n(lang, 'Copia del DNI (ambos casos).', 'NANaren kopia (bi kasuetan).', 'A copy of your DNI/ID card (both cases).')}</li>
+          <li>{l10n(lang, 'Certificado de desempleo correspondiente (solo parados).', 'Dagokion langabezia-ziurtagiria (langabeek soilik).', 'The relevant unemployment certificate (unemployed only).')}</li>
         </ul>
       </div>
       <div class="on-dark bg-gray-800 text-white p-6 rounded-lg shadow-lg flex flex-col md:flex-row items-center justify-between gap-6">
         <div class="flex items-start space-x-4">
           <Icon name="mail" size={24} class="text-ordizia-red mt-1 shrink-0" />
           <div>
-            <h3 class="font-bold uppercase text-lg mb-1">Confirmación de Pago</h3>
-            <p class="text-gray-300 text-sm">IMPORTANTE: Envíanos el justificante del ingreso bancario por email.</p>
+            <h3 class="font-bold uppercase text-lg mb-1">{l10n(lang, 'Confirmación de Pago', 'Ordainketaren berrespena', 'Payment confirmation')}</h3>
+            <p class="text-gray-300 text-sm">{l10n(lang, 'IMPORTANTE: Envíanos el justificante del ingreso bancario por email.', 'GARRANTZITSUA: bidali iezaguzu banku-sarreraren ordainagiria emailez.', 'IMPORTANT: Email us the bank transfer receipt.')}</p>
           </div>
         </div>
         <a href="mailto:bazkideak@ordiziarugby.eus" class="bg-white text-gray-900 px-6 py-2 rounded-lg font-bold hover:bg-gray-200 transition-colors shrink-0 break-all">bazkideak@ordiziarugby.eus</a>

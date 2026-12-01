@@ -1,0 +1,164 @@
+===== /index.html
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ordizia Rugby Elkartea</title>
+<meta name="description" content="Promoviendo los valores del rugby desde 1973. Pasión, respeto, integridad y trabajo en equipo en el corazón de Goierri.">
+<meta name="author" content="Ordizia Rugby Elkartea">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0F172A">
+<link rel="canonical" href="https://ordiziarugby.eus/">
+<link rel="alternate" hreflang="es" href="https://ordiziarugby.eus/">
+<link rel="alternate" hreflang="eu" href="https://ordiziarugby.eus/eu">
+<link rel="alternate" hreflang="en" href="https://ordiziarugby.eus/en">
+<link rel="alternate" hreflang="x-default" href="https://ordiziarugby.eus/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ordiziarugby.eus/">
+<meta property="og:title" content="Ordizia Rugby Elkartea">
+<meta property="og:description" content="Promoviendo los valores del rugby desde 1973. Pasión, respeto, integridad y trabajo en equipo en el corazón de Goierri.">
+<meta property="og:site_name" content="Ordizia Rugby Elkartea">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="eu_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:image" content="https://ordiziarugby.eus/assets/club-logo.png">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="Logotipo de Ordizia Rugby Elkartea">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ordizia Rugby Elkartea">
+<meta name="twitter:description" content="Promoviendo los valores del rugby desde 1973. Pasión, respeto, integridad y trabajo en equipo en el corazón de Goierri.">
+<meta name="twitter:image" content="https://ordiziarugby.eus/assets/club-logo.png">
+<meta name="twitter:image:alt" content="Logotipo de Ordizia Rugby Elkartea">
+<link rel="icon" type="image/svg+xml" href="/assets/club-mark.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script id="site-structured-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SportsOrganization","@id":"https://ordiziarugby.eus/#club","name":"Ordizia Rugby Elkartea","url":"https://ordiziarugby.eus/","logo":"https://ordiziarugby.eus/assets/club-logo.png"},{"@type":"WebSite","@id":"https://ordiziarugby.eus/#website","name":"Ordizia Rugby Elkartea","url":"https://ordiziarugby.eus/","inLanguage":["es","eu","en"],"publisher":{"@id":"https://ordiziarugby.eus/#club"}},{"@type":"WebPage","@id":"https://ordiziarugby.eus/","url":"https://ordiziarugby.eus/","name":"Ordizia Rugby Elkartea","description":"Promoviendo los valores del rugby desde 1973. Pasión, respeto, integridad y trabajo en equipo en el corazón de Goierri.","inLanguage":"es","image":"https://ordiziarugby.eus/assets/club-logo.png","publisher":{"@id":"https://ordiziarugby.eus/#club"}}]}</script>
+<link rel="stylesheet" href="/_astro/BaseLayout.CAjpRDTH.css">
+</head>
+
+===== /eu/historia/index.html
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klubaren historia | Ordizia Rugby Elkartea</title>
+<meta name="description" content="Ezagutu Ordizia Rugby Elkartearen historia: Goierriko jatorria, kirol-ibilbidea eta klubaren tituluak.">
+<meta name="author" content="Ordizia Rugby Elkartea">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0F172A">
+<link rel="canonical" href="https://ordiziarugby.eus/eu/historia">
+<link rel="alternate" hreflang="es" href="https://ordiziarugby.eus/historia">
+<link rel="alternate" hreflang="eu" href="https://ordiziarugby.eus/eu/historia">
+<link rel="alternate" hreflang="en" href="https://ordiziarugby.eus/en/historia">
+<link rel="alternate" hreflang="x-default" href="https://ordiziarugby.eus/historia">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ordiziarugby.eus/eu/historia">
+<meta property="og:title" content="Klubaren historia | Ordizia Rugby Elkartea">
+<meta property="og:description" content="Ezagutu Ordizia Rugby Elkartearen historia: Goierriko jatorria, kirol-ibilbidea eta klubaren tituluak.">
+<meta property="og:site_name" content="Ordizia Rugby Elkartea">
+<meta property="og:locale" content="eu_ES">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:image" content="https://ordiziarugby.eus/assets/club-logo.png">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="Ordizia Rugby Elkartearen logotipoa">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Klubaren historia | Ordizia Rugby Elkartea">
+<meta name="twitter:description" content="Ezagutu Ordizia Rugby Elkartearen historia: Goierriko jatorria, kirol-ibilbidea eta klubaren tituluak.">
+<meta name="twitter:image" content="https://ordiziarugby.eus/assets/club-logo.png">
+<meta name="twitter:image:alt" content="Ordizia Rugby Elkartearen logotipoa">
+<link rel="icon" type="image/svg+xml" href="/assets/club-mark.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script id="site-structured-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SportsOrganization","@id":"https://ordiziarugby.eus/#club","name":"Ordizia Rugby Elkartea","url":"https://ordiziarugby.eus/","logo":"https://ordiziarugby.eus/assets/club-logo.png"},{"@type":"WebPage","@id":"https://ordiziarugby.eus/eu/historia","url":"https://ordiziarugby.eus/eu/historia","name":"Klubaren historia | Ordizia Rugby Elkartea","description":"Ezagutu Ordizia Rugby Elkartearen historia: Goierriko jatorria, kirol-ibilbidea eta klubaren tituluak.","inLanguage":"eu","image":"https://ordiziarugby.eus/assets/club-logo.png","publisher":{"@id":"https://ordiziarugby.eus/#club"}}]}</script>
+<link rel="stylesheet" href="/_astro/BaseLayout.CAjpRDTH.css">
+</head>
+===== /en/index.html
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ordizia Rugby Elkartea | Rugby in Goierri</title>
+<meta name="description" content="Discover Ordizia Rugby Elkartea: club news, history, Altamira stadium, photos, membership and contact in Ordizia, Gipuzkoa.">
+<meta name="author" content="Ordizia Rugby Elkartea">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0F172A">
+<link rel="canonical" href="https://ordiziarugby.eus/en">
+<link rel="alternate" hreflang="es" href="https://ordiziarugby.eus/">
+<link rel="alternate" hreflang="eu" href="https://ordiziarugby.eus/eu">
+<link rel="alternate" hreflang="en" href="https://ordiziarugby.eus/en">
+<link rel="alternate" hreflang="x-default" href="https://ordiziarugby.eus/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ordiziarugby.eus/en">
+<meta property="og:title" content="Ordizia Rugby Elkartea | Rugby in Goierri">
+<meta property="og:description" content="Discover Ordizia Rugby Elkartea: club news, history, Altamira stadium, photos, membership and contact in Ordizia, Gipuzkoa.">
+<meta property="og:site_name" content="Ordizia Rugby Elkartea">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="eu_ES">
+<meta property="og:image" content="https://ordiziarugby.eus/assets/club-logo.png">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="Ordizia Rugby Elkartea logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ordizia Rugby Elkartea | Rugby in Goierri">
+<meta name="twitter:description" content="Discover Ordizia Rugby Elkartea: club news, history, Altamira stadium, photos, membership and contact in Ordizia, Gipuzkoa.">
+<meta name="twitter:image" content="https://ordiziarugby.eus/assets/club-logo.png">
+<meta name="twitter:image:alt" content="Ordizia Rugby Elkartea logo">
+<link rel="icon" type="image/svg+xml" href="/assets/club-mark.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script id="site-structured-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SportsOrganization","@id":"https://ordiziarugby.eus/#club","name":"Ordizia Rugby Elkartea","url":"https://ordiziarugby.eus/","logo":"https://ordiziarugby.eus/assets/club-logo.png"},{"@type":"WebSite","@id":"https://ordiziarugby.eus/#website","name":"Ordizia Rugby Elkartea","url":"https://ordiziarugby.eus/","inLanguage":["es","eu","en"],"publisher":{"@id":"https://ordiziarugby.eus/#club"}},{"@type":"WebPage","@id":"https://ordiziarugby.eus/en","url":"https://ordiziarugby.eus/en","name":"Ordizia Rugby Elkartea | Rugby in Goierri","description":"Discover Ordizia Rugby Elkartea: club news, history, Altamira stadium, photos, membership and contact in Ordizia, Gipuzkoa.","inLanguage":"en","image":"https://ordiziarugby.eus/assets/club-logo.png","publisher":{"@id":"https://ordiziarugby.eus/#club"}}]}</script>
+<link rel="stylesheet" href="/_astro/BaseLayout.CAjpRDTH.css">
+</head>
+
+===== /en/noticias/20/index.html
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ampo Ordizia christen Altamira with a bonus-point win over CRC (45-24) | Ordizia Rugby Elkartea</title>
+<meta name="description" content="Ampo Ordizia claimed their first win of the season at home against CRC Pozuelo (45-24), including the attacking bonus point. After going in 26-7 up at half-time, they survived two yellow cards and closed out the match with Oier Goia's try on the last play.">
+<meta name="author" content="Ordizia Rugby Elkartea">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0F172A">
+<link rel="canonical" href="https://ordiziarugby.eus/en/noticias/20">
+<link rel="alternate" hreflang="es" href="https://ordiziarugby.eus/noticias/20">
+<link rel="alternate" hreflang="eu" href="https://ordiziarugby.eus/eu/noticias/20">
+<link rel="alternate" hreflang="en" href="https://ordiziarugby.eus/en/noticias/20">
+<link rel="alternate" hreflang="x-default" href="https://ordiziarugby.eus/noticias/20">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ordiziarugby.eus/en/noticias/20">
+<meta property="og:title" content="Ampo Ordizia christen Altamira with a bonus-point win over CRC (45-24) | Ordizia Rugby Elkartea">
+<meta property="og:description" content="Ampo Ordizia claimed their first win of the season at home against CRC Pozuelo (45-24), including the attacking bonus point. After going in 26-7 up at half-time, they survived two yellow cards and closed out the match with Oier Goia's try on the last play.">
+<meta property="og:site_name" content="Ordizia Rugby Elkartea">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="eu_ES">
+<meta property="og:image" content="https://ordiziarugby.eus/media/news-images/0c3182e5-144a-4085-af5e-8920791ae83e.jpg">
+<meta property="og:image:width" content="1350">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="Ampo Ordizia christen Altamira with a bonus-point win over CRC (45-24)">
+<meta property="article:published_time" content="2026-10-05T00:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T18:49:43.245Z">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ampo Ordizia christen Altamira with a bonus-point win over CRC (45-24) | Ordizia Rugby Elkartea">
+<meta name="twitter:description" content="Ampo Ordizia claimed their first win of the season at home against CRC Pozuelo (45-24), including the attacking bonus point. After going in 26-7 up at half-time, they survived two yellow cards and closed out the match with Oier Goia's try on the last play.">
+<meta name="twitter:image" content="https://ordiziarugby.eus/media/news-images/0c3182e5-144a-4085-af5e-8920791ae83e.jpg">
+<meta name="twitter:image:alt" content="Ampo Ordizia christen Altamira with a bonus-point win over CRC (45-24)">
+<link rel="icon" type="image/svg+xml" href="/assets/club-mark.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script id="site-structured-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SportsOrganization","@id":"https://ordiziarugby.eus/#club","name":"Ordizia Rugby Elkartea","url":"https://ordiziarugby.eus/","logo":"https://ordiziarugby.eus/assets/club-logo.png"},{"@type":"NewsArticle","@id":"https://ordiziarugby.eus/en/noticias/20","url":"https://ordiziarugby.eus/en/noticias/20","name":"Ampo Ordizia christen Altamira with a bonus-point win over CRC (45-24) | Ordizia Rugby Elkartea","headline":"Ampo Ordizia christen Altamira with a bonus-point win over CRC (45-24)","datePublished":"2026-10-05T00:00:00.000Z","dateModified":"2026-12-01T18:49:43.245Z","author":{"@type":"Organization","name":"Ordizia Rugby Elkartea","url":"https://ordiziarugby.eus/"},"description":"Ampo Ordizia claimed their first win of the season at home against CRC Pozuelo (45-24), including the attacking bonus point. After going in 26-7 up at half-time, they survived two yellow cards and closed out the match with Oier Goia's try on the last play.","inLanguage":"en","image":"https://ordiziarugby.eus/media/news-images/0c3182e5-144a-4085-af5e-8920791ae83e.jpg","publisher":{"@id":"https://ordiziarugby.eus/#club"}}]}</script>
+<link rel="stylesheet" href="/_astro/BaseLayout.CAjpRDTH.css">
+</head>

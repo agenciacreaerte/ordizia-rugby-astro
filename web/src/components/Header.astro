@@ -3,7 +3,7 @@
 import Icon from './Icon.astro';
 import LanguageSelector from './LanguageSelector.astro';
 import { pagePaths, type Page } from '../../../shared/routes';
-import { localePath, translator, type Language } from '../lib/i18n';
+import { l10n, localePath, translator, type Language } from '../lib/i18n';
 import type { Alternates } from '../lib/alternates';
 
 interface Props { lang: Language; currentPage?: Page; alternates: Alternates }
@@ -15,14 +15,15 @@ const clubPages: Page[] = ['HISTORY', 'STADIUM', 'PHOTOS', 'SPONSORS', 'MEMBERSH
 const labels: Partial<Record<Page, string>> = { HOME: t('nav.home'), HISTORY: t('nav.history'), STADIUM: t('nav.stadium'), PHOTOS: t('nav.photos'), SPONSORS: t('nav.sponsors'), MEMBERSHIP: t('nav.membership'), NEWS: t('nav.news'), LIVE: t('nav.live'), CONTACT: t('nav.contact') };
 const linkClass = (page: Page, mobile: boolean) => `${mobile ? 'flex px-4 py-3' : 'inline-flex px-3 py-2'} items-center rounded-md font-medium uppercase text-sm tracking-wide transition-colors ${currentPage === page ? 'bg-ordizia-red text-white' : 'text-gray-300 hover:text-white hover:bg-white/10'}`;
 const mobilePages: Page[] = ['HOME', ...clubPages, 'NEWS', 'LIVE', 'CONTACT'];
+const openLabel = l10n(lang, 'Abrir menú', 'Ireki menua', 'Open menu');
 ---
 <header lang={lang} class="on-dark bg-ordizia-dark text-white sticky top-0 z-50 shadow-lg border-b-4 border-ordizia-red" data-header>
   <div class="container mx-auto px-4 flex justify-between items-center h-16 md:h-20">
-    <a href={href('HOME')} aria-label="Ordizia Rugby, inicio" class="flex shrink-0 items-center transition-transform hover:scale-105">
+    <a href={href('HOME')} aria-label={l10n(lang, 'Ordizia Rugby, inicio', 'Ordizia Rugby, hasiera', 'Ordizia Rugby, home')} class="flex shrink-0 items-center transition-transform hover:scale-105">
       <img src="/assets/LOGO_ORE_AMPO.png" alt="Ordizia Rugby Elkartea AMPO" width="738" height="80" class="h-auto w-40 object-contain sm:w-56 md:w-64" />
     </a>
     <div class="hidden xl:flex items-center space-x-4">
-      <nav aria-label="Navegación principal" class="flex items-center space-x-1">
+      <nav aria-label={l10n(lang, 'Navegación principal', 'Nabigazio nagusia', 'Main navigation')} class="flex items-center space-x-1">
         <a href={href('HOME')} aria-current={currentPage === 'HOME' ? 'page' : undefined} class={linkClass('HOME', false)}>{labels.HOME}</a>
         <details class="relative" data-club-menu>
           <summary class={`flex items-center px-3 py-2 rounded-md uppercase text-sm tracking-wide font-medium cursor-pointer list-none transition-colors [&::-webkit-details-marker]:hidden ${currentPage && clubPages.includes(currentPage) ? 'text-white' : 'text-gray-300'} hover:text-white hover:bg-white/10`}>{t('nav.club')}<Icon name="chevron-down" size={14} class="ml-1" /></summary>
@@ -39,12 +40,12 @@ const mobilePages: Page[] = ['HOME', ...clubPages, 'NEWS', 'LIVE', 'CONTACT'];
     </div>
     <div class="xl:hidden flex items-center space-x-4">
       <LanguageSelector lang={lang} alternates={alternates} />
-      <button type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-navigation" class="p-2 rounded-md hover:bg-white/10 focus:ring-2 focus:ring-ordizia-red" data-menu-button>
+      <button type="button" aria-label={openLabel} data-open-label={openLabel} data-close-label={l10n(lang, 'Cerrar menú', 'Itxi menua', 'Close menu')} aria-expanded="false" aria-controls="mobile-navigation" class="p-2 rounded-md hover:bg-white/10 focus:ring-2 focus:ring-ordizia-red" data-menu-button>
         <span data-icon-open><Icon name="menu" /></span><span data-icon-close hidden><Icon name="x" /></span>
       </button>
     </div>
   </div>
-  <nav id="mobile-navigation" aria-label="Navegación móvil" class="xl:hidden border-t border-gray-800 p-4 max-h-[80vh] overflow-y-auto" hidden>
+  <nav id="mobile-navigation" aria-label={l10n(lang, 'Navegación móvil', 'Mugikorreko nabigazioa', 'Mobile navigation')} class="xl:hidden border-t border-gray-800 p-4 max-h-[80vh] overflow-y-auto" hidden>
     {mobilePages.map(page => <a href={href(page)} aria-current={currentPage === page ? 'page' : undefined} class={linkClass(page, true)}>{page === 'LIVE' && <Icon name="tv" size={16} class="mr-2" />}{labels[page]}</a>)}
     <a href={SHOP} target="_blank" rel="noopener noreferrer" class="flex items-center px-4 py-3 rounded-md font-medium text-sm uppercase tracking-wide text-gray-300 hover:text-white hover:bg-white/10 transition-colors"><Icon name="shopping-bag" size={16} class="mr-2" />{t('nav.shop')}</a>
   </nav>
@@ -58,7 +59,7 @@ const mobilePages: Page[] = ['HOME', ...clubPages, 'NEWS', 'LIVE', 'CONTACT'];
   button?.addEventListener('click', () => {
     const open = button.getAttribute('aria-expanded') !== 'true';
     button.setAttribute('aria-expanded', String(open));
-    button.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    button.setAttribute('aria-label', (open ? button.dataset.closeLabel : button.dataset.openLabel)!);
     if (mobile) mobile.hidden = !open;
     button.querySelector<HTMLElement>('[data-icon-open]')!.hidden = open;
     button.querySelector<HTMLElement>('[data-icon-close]')!.hidden = !open;

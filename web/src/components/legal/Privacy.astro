@@ -1,29 +1,69 @@
 ---
 // legal/Privacy.tsx. El apartado 6 (registro de solicitudes, plan §6 y D3) es texto de L6 PENDIENTE DE REVISIÓN POR EL CLUB.
+// EU y EN: traducción automática de L10, pendiente de revisión (docs/TRADUCCIONES_PENDIENTES_REVISION.md).
 import LegalLayout from './LegalLayout.astro';
 import { translator, type Language } from '../../lib/i18n';
 interface Props { lang: Language }
-const t = translator(Astro.props.lang);
+const { lang } = Astro.props;
+const t = translator(lang);
+const CLUB = 'ORDIZIA RUGBY ELKARTEA';
+const ADDRESS = 'Altamira Estadioa, Barrio Altamira, 20240 Ordizia, Gipuzkoa';
+const copy = {
+  es: {
+    intro: ['En cumplimiento del Reglamento (UE) 2016/679 del Parlamento Europeo y del Consejo, de 27 de abril de 2016 (RGPD), y la Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales, el ', ' le informa de que los datos de carácter personal que nos proporcione serán tratados con la finalidad de gestionar su relación con el club, atender sus consultas y enviarle información sobre nuestras actividades.'],
+    controller: '1. Responsable del Tratamiento', identity: 'Identidad:', address: 'Dirección:', email: 'Email:',
+    purpose: '2. Finalidad del Tratamiento', purposeIntro: 'Tratamos la información que nos facilitan las personas interesadas con el fin de:',
+    purposes: ['Gestionar el alta de socios y el cobro de cuotas.', 'Gestionar la inscripción en la escuela de rugby.', 'Atender las solicitudes de información recibidas a través del formulario web.', 'Enviar comunicaciones informativas sobre partidos, eventos y noticias del club.'],
+    basis: '3. Legitimación', basisText: 'La base legal para el tratamiento de sus datos es la ejecución de la relación contractual (en caso de socios) o el consentimiento del interesado (en caso de consultas web o suscripciones).',
+    recipients: '4. Destinatarios', recipientsText: 'Los datos no se cederán a terceros salvo en los casos en que exista una obligación legal o sea necesario para la prestación del servicio (ej. federaciones deportivas, entidades bancarias para cobros, compañías de seguros para licencias).',
+    rights: '5. Derechos',
+    rightsText: 'Cualquier persona tiene derecho a obtener confirmación sobre si en ORDIZIA RUGBY ELKARTEA estamos tratando datos personales que les conciernan, o no. Las personas interesadas tienen derecho a acceder a sus datos personales, así como a solicitar la rectificación de los datos inexactos o, en su caso, solicitar su supresión cuando, entre otros motivos, los datos ya no sean necesarios para los fines que fueron recogidos.',
+    rightsHow: 'Puede ejercer sus derechos enviando un correo electrónico a info@ordiziarugby.eus adjuntando copia de su DNI.',
+    log: '6. Registro de solicitudes del formulario web',
+    logText: 'Las solicitudes enviadas desde los formularios de contacto y de alta de socio de esta web se guardan en el registro de solicitudes del club para poder tramitarlas, y solo pueden consultarlas las personas autorizadas del club. Cada solicitud se borra automáticamente de ese registro 90 días después de haber sido tramitada. El aviso por correo electrónico que recibe el club no incluye el DNI, el IBAN, la fecha de nacimiento ni el teléfono.',
+  },
+  eu: {
+    intro: ['Europako Parlamentuaren eta Kontseiluaren 2016ko apirilaren 27ko (EB) 2016/679 Erregelamendua (DBEO) eta Datu Pertsonalak Babesteko eta eskubide digitalak bermatzeko abenduaren 5eko 3/2018 Lege Organikoa betez, ', 'k jakinarazten dizu ematen dizkiguzun datu pertsonalak klubarekin duzun harremana kudeatzeko, zure kontsultei erantzuteko eta gure jarduerei buruzko informazioa bidaltzeko tratatuko direla.'],
+    controller: '1. Tratamenduaren arduraduna', identity: 'Identitatea:', address: 'Helbidea:', email: 'Emaila:',
+    purpose: '2. Tratamenduaren helburua', purposeIntro: 'Interesdunek ematen diguten informazioa helburu hauekin tratatzen dugu:',
+    purposes: ['Bazkideen altak eta kuoten kobrantza kudeatzea.', 'Errugbi eskolako izen-ematea kudeatzea.', 'Web inprimakiaren bidez jasotako informazio-eskaerei erantzutea.', 'Klubaren partidei, ekitaldiei eta albisteei buruzko komunikazio informatiboak bidaltzea.'],
+    basis: '3. Legitimazioa', basisText: 'Zure datuak tratatzeko oinarri juridikoa kontratu-harremana betetzea da (bazkideen kasuan) edo interesdunaren adostasuna (web bidezko kontsulten edo harpidetzen kasuan).',
+    recipients: '4. Hartzaileak', recipientsText: 'Datuak ez zaizkie hirugarrenei lagako, legezko betebeharra dagoenean edo zerbitzua emateko beharrezkoa denean izan ezik (adib. kirol-federazioak, kobrantzetarako banku-erakundeak, lizentzietarako aseguru-etxeak).',
+    rights: '5. Eskubideak',
+    rightsText: 'Edonork du eskubidea jakiteko ORDIZIA RUGBY ELKARTEAn hari dagozkion datu pertsonalak tratatzen ari garen ala ez. Interesdunek eskubidea dute beren datu pertsonaletara sartzeko, bai eta datu okerrak zuzentzeko edo, hala badagokio, ezabatzeko eskatzeko ere, besteak beste datuak jaso ziren helburuetarako beharrezkoak ez direnean.',
+    rightsHow: 'Zure eskubideak erabiltzeko, bidali mezu elektroniko bat info@ordiziarugby.eus helbidera, zure NANaren kopia erantsita.',
+    log: '6. Web inprimakiko eskaeren erregistroa',
+    logText: 'Webgune honetako harremanetarako eta bazkide-altarako inprimakietatik bidalitako eskaerak klubaren eskaera-erregistroan gordetzen dira, izapidetu ahal izateko, eta klubeko baimendutako pertsonek soilik kontsulta ditzakete. Eskaera bakoitza automatikoki ezabatzen da erregistro horretatik, izapidetu eta 90 egunera. Klubak jasotzen duen posta elektronikoko abisuak ez du NANa, IBANa, jaiotze-data ez telefonoa jasotzen.',
+  },
+  en: {
+    intro: ['In compliance with Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 (GDPR) and Spanish Organic Law 3/2018 of 5 December on the Protection of Personal Data and the Guarantee of Digital Rights, ', ' informs you that the personal data you provide will be processed in order to manage your relationship with the club, answer your enquiries and send you information about our activities.'],
+    controller: '1. Data controller', identity: 'Identity:', address: 'Address:', email: 'Email:',
+    purpose: '2. Purpose of processing', purposeIntro: 'We process the information provided by data subjects in order to:',
+    purposes: ['Manage member registrations and the collection of fees.', 'Manage enrolment in the rugby school.', 'Respond to information requests received through the website form.', "Send information about the club's matches, events and news."],
+    basis: '3. Legal basis', basisText: 'The legal basis for processing your data is the performance of the contractual relationship (for members) or the consent of the data subject (for website enquiries or subscriptions).',
+    recipients: '4. Recipients', recipientsText: 'Your data will not be disclosed to third parties except where there is a legal obligation or where it is necessary to provide the service (e.g. sports federations, banks for fee collection, insurance companies for licences).',
+    rights: '5. Rights',
+    rightsText: 'Everyone has the right to obtain confirmation as to whether or not ORDIZIA RUGBY ELKARTEA is processing personal data concerning them. Data subjects have the right to access their personal data and to request the rectification of inaccurate data or, where appropriate, its erasure when, among other reasons, the data are no longer necessary for the purposes for which they were collected.',
+    rightsHow: 'You can exercise your rights by emailing info@ordiziarugby.eus with a copy of your DNI/ID document attached.',
+    log: '6. Website form request log',
+    logText: "Requests sent through the contact and membership forms on this website are stored in the club's request log so that they can be processed, and only authorised club staff can view them. Each request is automatically deleted from that log 90 days after it has been processed. The email notification received by the club does not include the DNI, IBAN, date of birth or phone number.",
+  },
+}[lang];
 ---
 <LegalLayout title={t('legal.privacy_title')} border="border-ordizia-red">
-  <p>En cumplimiento del Reglamento (UE) 2016/679 del Parlamento Europeo y del Consejo, de 27 de abril de 2016 (RGPD), y la Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales, el <strong>ORDIZIA RUGBY ELKARTEA</strong> le informa de que los datos de carácter personal que nos proporcione serán tratados con la finalidad de gestionar su relación con el club, atender sus consultas y enviarle información sobre nuestras actividades.</p>
-  <h2>1. Responsable del Tratamiento</h2>
-  <p><strong>Identidad:</strong> Ordizia Rugby Elkartea<br /><strong>Dirección:</strong> Altamira Estadioa, Barrio Altamira, 20240 Ordizia, Gipuzkoa<br /><strong>Email:</strong> info@ordiziarugby.eus</p>
-  <h2>2. Finalidad del Tratamiento</h2>
-  <p>Tratamos la información que nos facilitan las personas interesadas con el fin de:</p>
-  <ul>
-    <li>Gestionar el alta de socios y el cobro de cuotas.</li>
-    <li>Gestionar la inscripción en la escuela de rugby.</li>
-    <li>Atender las solicitudes de información recibidas a través del formulario web.</li>
-    <li>Enviar comunicaciones informativas sobre partidos, eventos y noticias del club.</li>
-  </ul>
-  <h2>3. Legitimación</h2>
-  <p>La base legal para el tratamiento de sus datos es la ejecución de la relación contractual (en caso de socios) o el consentimiento del interesado (en caso de consultas web o suscripciones).</p>
-  <h2>4. Destinatarios</h2>
-  <p>Los datos no se cederán a terceros salvo en los casos en que exista una obligación legal o sea necesario para la prestación del servicio (ej. federaciones deportivas, entidades bancarias para cobros, compañías de seguros para licencias).</p>
-  <h2>5. Derechos</h2>
-  <p>Cualquier persona tiene derecho a obtener confirmación sobre si en ORDIZIA RUGBY ELKARTEA estamos tratando datos personales que les conciernan, o no. Las personas interesadas tienen derecho a acceder a sus datos personales, así como a solicitar la rectificación de los datos inexactos o, en su caso, solicitar su supresión cuando, entre otros motivos, los datos ya no sean necesarios para los fines que fueron recogidos.</p>
-  <p>Puede ejercer sus derechos enviando un correo electrónico a info@ordiziarugby.eus adjuntando copia de su DNI.</p>
-  <h2>6. Registro de solicitudes del formulario web</h2>
-  <p>Las solicitudes enviadas desde los formularios de contacto y de alta de socio de esta web se guardan en el registro de solicitudes del club para poder tramitarlas, y solo pueden consultarlas las personas autorizadas del club. Cada solicitud se borra automáticamente de ese registro 90 días después de haber sido tramitada. El aviso por correo electrónico que recibe el club no incluye el DNI, el IBAN, la fecha de nacimiento ni el teléfono.</p>
+  <p>{copy.intro[0]}<strong>{CLUB}</strong>{copy.intro[1]}</p>
+  <h2>{copy.controller}</h2>
+  <p><strong>{copy.identity}</strong> Ordizia Rugby Elkartea<br /><strong>{copy.address}</strong> {ADDRESS}<br /><strong>{copy.email}</strong> info@ordiziarugby.eus</p>
+  <h2>{copy.purpose}</h2>
+  <p>{copy.purposeIntro}</p>
+  <ul>{copy.purposes.map(item => <li>{item}</li>)}</ul>
+  <h2>{copy.basis}</h2>
+  <p>{copy.basisText}</p>
+  <h2>{copy.recipients}</h2>
+  <p>{copy.recipientsText}</p>
+  <h2>{copy.rights}</h2>
+  <p>{copy.rightsText}</p>
+  <p>{copy.rightsHow}</p>
+  <h2>{copy.log}</h2>
+  <p>{copy.logText}</p>
 </LegalLayout>

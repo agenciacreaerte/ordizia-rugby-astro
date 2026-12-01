@@ -5,9 +5,10 @@
   "scripts": {
     "dev": "astro dev",
     "content": "node scripts/fetch-content.mjs",
-    "build": "astro build && node scripts/build-htaccess.mjs && node scripts/check-dist.mjs",
+    "build": "astro build && node scripts/build-htaccess.mjs && node scripts/check-dist.mjs && node scripts/check-lang.mjs",
     "preview": "astro preview",
-    "check-dist": "node scripts/check-dist.mjs"
+    "check-dist": "node scripts/check-dist.mjs",
+    "check-lang": "node scripts/check-lang.mjs"
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.20",

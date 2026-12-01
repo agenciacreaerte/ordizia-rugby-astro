@@ -2,7 +2,7 @@
 // /noticias/<id>: una página por noticia publicada (sin app-shell: un id inexistente da 404).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NewsDetail from '../../components/NewsDetail.astro';
-import { news, type NewsItem } from '../../lib/content';
+import { mediaAlt, news, type NewsItem } from '../../lib/content';
 import { newsMeta } from '../../lib/meta';
 import { DEFAULT_LANG } from '../../lib/i18n';
 import { newsAlternates, newsDisplayLang } from '../../lib/alternates';
@@ -15,6 +15,6 @@ const lang = DEFAULT_LANG;
 const { metadata, article } = newsMeta(item, lang);
 // contentLang: idioma real del texto mostrado con el respaldo es → eu → en de L3 (lang del <html> y inLanguage).
 ---
-<BaseLayout lang={lang} contentLang={newsDisplayLang(item)} page="NEWS" metadata={metadata} image={item.image} article={article} alternates={newsAlternates(item)}>
+<BaseLayout lang={lang} contentLang={newsDisplayLang(item)} page="NEWS" metadata={metadata} image={item.image} imageAlt={mediaAlt(item.image, lang) || article.headline} article={article} alternates={newsAlternates(item)}>
   <NewsDetail lang={lang} item={item} />
 </BaseLayout>

@@ -30,7 +30,7 @@ export function getStaticPaths() {
 const { lang, page } = Astro.props as { lang: Language; page: Page };
 ---
 <BaseLayout lang={lang} page={page} metadata={pageMeta(page, lang)}>
-  {page === 'HOME' && <><Hero lang={lang} /><NewsList lang={lang} /><VideoBanner /><LeagueWidget /><InstagramFeed /><Sponsors lang={lang} /></>}
+  {page === 'HOME' && <><Hero lang={lang} /><NewsList lang={lang} /><VideoBanner lang={lang} /><LeagueWidget lang={lang} /><InstagramFeed lang={lang} /><Sponsors lang={lang} /></>}
   {page === 'HISTORY' && <History lang={lang} />}
   {page === 'STADIUM' && <Stadium lang={lang} />}
   {page === 'NEWS' && <NewsList lang={lang} standalone />}
