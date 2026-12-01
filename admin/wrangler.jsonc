@@ -2,11 +2,24 @@
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "ordizia-admin",
   "main": "worker/index.ts",
+  "account_id": "8629931aebc38a0401b54b6ced6b493f",
   "compatibility_date": "2026-11-27",
   "workers_dev": true,
-  // ENVIRONMENT=local y PUBLISH_MODE=local solo aquí; en C1 se quita ENVIRONMENT y PUBLISH_MODE pasa a github. ACCESS_DEV_EMAIL va en .dev.vars (no versionado).
+  // La raíz es la configuración de local y de los tests (ENVIRONMENT=local, PUBLISH_MODE=local). ACCESS_DEV_EMAIL va en .dev.vars (no versionado).
+  // Lo desplegado en Cloudflare es env.production (abajo).
   "vars": { "ENVIRONMENT": "local", "ACCESS_TEAM_DOMAIN": "https://equipo.cloudflareaccess.com", "ACCESS_AUD": "aud-de-relleno", "PUBLISH_MODE": "local" },
   "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/media/*"] },
+  // ID de relleno en local: la D1 real solo está en env.production.
   "d1_databases": [{ "binding": "DB", "database_name": "ordizia", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "../migrations" }],
-  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ordizia-media" }]
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ordizia-media" }],
+  "env": {
+    // C1: npm run build -w admin && npx wrangler deploy -c admin/wrangler.jsonc --env production. Todo el Worker detrás de Access.
+    // GITHUB_TOKEN (fine-grained, actions: write en el repo) es secreto: wrangler secret put GITHUB_TOKEN --env production.
+    "production": {
+      "name": "ordizia-admin",
+      "vars": { "ENVIRONMENT": "production", "ACCESS_TEAM_DOMAIN": "PENDIENTE", "ACCESS_AUD": "PENDIENTE", "PUBLISH_MODE": "github", "GITHUB_REPO": "agenciacreaerte/ordizia-rugby-astro" },
+      "d1_databases": [{ "binding": "DB", "database_name": "ordizia", "database_id": "5543313a-d09d-47e2-b0e4-4b86b0d23afd", "migrations_dir": "../migrations" }],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ordizia-media", "jurisdiction": "eu" }]
+    }
+  }
 }

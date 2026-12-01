@@ -1,0 +1,40 @@
+# Botón «Publicar» del panel (plan §5): workflow_dispatch desde ordizia-admin.
+# Descarga el contenido de ordizia-api, compila web/dist y lo despliega en la vista previa ordizia-preview (detrás de Access).
+# La subida a Plesk (httpdocs) NO está aquí: se añade en F8/F9, solo con la variable PLESK_TARGET y los secretos FTP.
+name: Publicar
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+env:
+  ORDIZIA_API: https://ordizia-api.ordiziarugby.workers.dev
+  PUBLIC_API_ORIGIN: https://ordizia-api.ordiziarugby.workers.dev
+  ADMIN_URL: https://ordizia-admin.ordiziarugby.workers.dev/
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Contenido de ordizia-api
+        run: npm run content
+      - name: Compilar la web (check-dist y check-lang incluidos)
+        run: npm run build -w web
+      - name: Vista previa sin indexar
+        run: printf '/*\n  X-Robots-Tag: noindex\n' > web/dist/_headers
+      - name: Desplegar ordizia-preview
+        run: npx wrangler deploy -c web/wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

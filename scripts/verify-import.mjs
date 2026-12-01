@@ -1,5 +1,6 @@
-// Verifica la importación LOCAL (plan §10, criterio de L2).
+// Verifica la importación LOCAL (plan §10, criterio de L2) o, con ORDIZIA_REMOTE, la REMOTA (C1).
 // Uso: node scripts/verify-import.mjs [carpeta prepared]  (usa expected-rows.json, manifest.json y objects/)
+//      ORDIZIA_REMOTE=https://ordizia-api.<subdominio>.workers.dev node scripts/verify-import.mjs  → D1 de env.production y /media del Worker desplegado.
 // - Recuentos y ajustes de la D1 frente a expected-rows.json.
 // - 0 URLs de supabase.co, workers.dev o cloudinary en la D1.
 // - La tabla media (biblioteca del panel) tiene una fila por objeto, con su tipo y tamaño.
@@ -18,13 +19,15 @@ const prepared = resolve(process.argv[2] ?? resolve(root, process.env.ORDIZIA_PR
 const expected = JSON.parse(await readFile(resolve(prepared, 'expected-rows.json'), 'utf8'));
 const manifest = JSON.parse(await readFile(resolve(prepared, 'manifest.json'), 'utf8'));
 const wrangler = resolve(root, 'node_modules/wrangler/bin/wrangler.js');
-const BASE = 'http://127.0.0.1:8787';
+const REMOTE = process.env.ORDIZIA_REMOTE?.replace(/\/+$/, '');
+const BASE = REMOTE || 'http://127.0.0.1:8787';
+const TARGET = REMOTE ? ['--remote', '--env', 'production'] : ['--local', '--persist-to', '.wrangler/state'];
 const OLD_MEDIA = 'https://ordizia-api.jbaezfe.workers.dev/media/';
 const TABLES = ['news', 'sponsors', 'instagram_posts', 'gallery_categories', 'photos', 'hero', 'pages_content', 'app_settings'];
 const errors = [];
 
 function query(sql) {
-  const out = execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'ordizia', '--local', '--config', 'api/wrangler.jsonc', '--persist-to', '.wrangler/state', '--json', '--command', sql], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const out = execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'ordizia', ...TARGET, '--config', 'api/wrangler.jsonc', '--json', '--command', sql], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   return JSON.parse(out)[0].results;
 }
 
@@ -80,7 +83,7 @@ if (cms.badSnapshots) errors.push(`revisions: ${cms.badSnapshots} instantáneas 
 // 6. Objetos por /media.
 const up = () => fetch(`${BASE}/api/live`).then(r => r.ok, () => false);
 let dev = null;
-if (!(await up())) {
+if (!REMOTE && !(await up())) {
   dev = spawn(process.execPath, [wrangler, 'dev', '--ip', '127.0.0.1', '--port', '8787', '--persist-to', '../.wrangler/state'], { cwd: resolve(root, 'api'), stdio: 'ignore' });
   for (let i = 0; i < 60 && !(await up()); i++) await new Promise(r => setTimeout(r, 1000));
 }
@@ -101,4 +104,4 @@ try {
 
 console.log(JSON.stringify({ counts, newsIds: ids, settings: `${settingsOk}/${Object.keys(settings).length}`, oldUrls, library: `${libraryOk}/${manifest.objects.length}`, news: newsState, revisions: cms.revisions, seo: cms.seo, media: `${mediaOk}/${manifest.objects.length}` }, null, 2));
 if (errors.length) { console.error(`FALLO (${errors.length}):\n- ${errors.join('\n- ')}`); process.exit(1); }
-console.log('OK: importación local verificada.');
+console.log(`OK: importación ${REMOTE ? 'remota' : 'local'} verificada.`);

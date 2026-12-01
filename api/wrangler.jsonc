@@ -2,13 +2,25 @@
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "ordizia-api",
   "main": "src/index.ts",
+  "account_id": "8629931aebc38a0401b54b6ced6b493f",
   "compatibility_date": "2026-11-27",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
+  // La raíz es la configuración de local y de los tests. Lo desplegado en Cloudflare es env.production (abajo).
   // MAIL_ENABLED=false en local: las solicitudes se guardan con mail_status='disabled' y no se envía correo.
-  // APP_ORIGINS: en C1 se quitan los de localhost. FORM_HMAC_SECRET y SMTP_* son secretos (.dev.vars en local).
+  // FORM_HMAC_SECRET y SMTP_* son secretos (.dev.vars en local; wrangler secret put --env production en Cloudflare).
   "vars": { "ENVIRONMENT": "local", "MAIL_ENABLED": "false", "SMTP_PORT": "465", "APP_ORIGINS": "http://localhost:4321,http://127.0.0.1:4321,https://ordiziarugby.eus,https://www.ordiziarugby.eus" },
-  // IDs de relleno: los reales se ponen en C1. Misma base que admin/wrangler.jsonc.
+  // ID de relleno en local: la D1 real solo está en env.production.
   "d1_databases": [{ "binding": "DB", "database_name": "ordizia", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "../migrations" }],
-  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ordizia-media" }]
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ordizia-media" }],
+  "env": {
+    // C1: npx wrangler deploy -c api/wrangler.jsonc --env production. Sin orígenes de localhost.
+    // Correo desactivado hasta que Sarenet y el SPF (D2, D9) estén listos.
+    "production": {
+      "name": "ordizia-api",
+      "vars": { "ENVIRONMENT": "production", "MAIL_ENABLED": "false", "SMTP_PORT": "465", "APP_ORIGINS": "https://ordiziarugby.eus,https://www.ordiziarugby.eus,https://ordizia-preview.ordiziarugby.workers.dev" },
+      "d1_databases": [{ "binding": "DB", "database_name": "ordizia", "database_id": "5543313a-d09d-47e2-b0e4-4b86b0d23afd", "migrations_dir": "../migrations" }],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ordizia-media", "jurisdiction": "eu" }]
+    }
+  }
 }
