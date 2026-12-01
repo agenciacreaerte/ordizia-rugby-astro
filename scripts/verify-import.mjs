@@ -2,6 +2,7 @@
 // Uso: node scripts/verify-import.mjs [carpeta prepared]  (usa expected-rows.json, manifest.json y objects/)
 // - Recuentos y ajustes de la D1 frente a expected-rows.json.
 // - 0 URLs de supabase.co, workers.dev o cloudinary en la D1.
+// - La tabla media (biblioteca del panel) tiene una fila por objeto, con su tipo y tamaño.
 // - Los objetos descargados por /media del wrangler dev de api (lo arranca si no está en marcha) tienen el SHA-256 de los archivos.
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -50,7 +51,17 @@ const dump = JSON.stringify(rows);
 const oldUrls = Object.fromEntries(['supabase.co', 'workers.dev', 'cloudinary'].map(text => [text, dump.split(text).length - 1]));
 for (const [text, n] of Object.entries(oldUrls)) if (n) errors.push(`${n} apariciones de ${text} en la D1`);
 
-// 4. Objetos por /media.
+// 4. Biblioteca de medios (L8): una fila de media por objeto del manifiesto, con su tipo y tamaño.
+const library = Object.fromEntries(query('SELECT key, type, size FROM media').map(row => [row.key, row]));
+let libraryOk = 0;
+for (const object of manifest.objects) {
+  const row = library[`${object.bucket}/${object.key}`];
+  if (!row || row.type !== object.contentType || row.size !== object.bytes) errors.push(`media ${object.bucket}/${object.key}: ${row ? `${row.type} ${row.size}` : 'sin fila'}`);
+  else libraryOk++;
+}
+if (Object.keys(library).length !== manifest.objects.length) errors.push(`media: ${Object.keys(library).length} filas, se esperaban ${manifest.objects.length}`);
+
+// 5. Objetos por /media.
 const up = () => fetch(`${BASE}/api/live`).then(r => r.ok, () => false);
 let dev = null;
 if (!(await up())) {
@@ -72,6 +83,6 @@ try {
   if (dev) process.platform === 'win32' ? execFileSync('taskkill', ['/pid', String(dev.pid), '/T', '/F'], { stdio: 'ignore' }) : dev.kill();
 }
 
-console.log(JSON.stringify({ counts, newsIds: ids, settings: `${settingsOk}/${Object.keys(settings).length}`, oldUrls, media: `${mediaOk}/${manifest.objects.length}` }, null, 2));
+console.log(JSON.stringify({ counts, newsIds: ids, settings: `${settingsOk}/${Object.keys(settings).length}`, oldUrls, library: `${libraryOk}/${manifest.objects.length}`, media: `${mediaOk}/${manifest.objects.length}` }, null, 2));
 if (errors.length) { console.error(`FALLO (${errors.length}):\n- ${errors.join('\n- ')}`); process.exit(1); }
 console.log('OK: importación local verificada.');

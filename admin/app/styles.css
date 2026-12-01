@@ -1,0 +1,113 @@
+/* Panel con Tailwind 4 + shadcn/ui (L8). Colores del club: rojo #E11D48, azul #1E40AF y marino #0F172A. */
+@import "tailwindcss" source("./");
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f5f6f8;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #e11d48;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2f7;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f4f8;
+  --muted-foreground: #5b6779;
+  --accent: #eaf0fd;
+  --accent-foreground: #1e40af;
+  --brand: #1e40af;
+  --destructive: #dc2626;
+  --border: #e2e7ef;
+  --input: #cfd7e3;
+  --ring: #1e40af;
+  --sidebar: #0f172a;
+  --sidebar-foreground: #c7d0de;
+  --sidebar-muted: #7d8aa0;
+  --sidebar-accent: rgb(255 255 255 / 0.07);
+  --sidebar-border: rgb(255 255 255 / 0.08);
+  --radius: 0.625rem;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0a0f1c;
+  --foreground: #e5eaf2;
+  --card: #111827;
+  --card-foreground: #e5eaf2;
+  --popover: #141c2e;
+  --popover-foreground: #e5eaf2;
+  --primary: #e11d48;
+  --primary-foreground: #ffffff;
+  --secondary: #1c2638;
+  --secondary-foreground: #e5eaf2;
+  --muted: #182133;
+  --muted-foreground: #97a3b6;
+  --accent: #1a2742;
+  --accent-foreground: #a9c1ff;
+  --brand: #8fb0ff;
+  --destructive: #f05252;
+  --border: #233047;
+  --input: #2c3a53;
+  --ring: #8fb0ff;
+  --sidebar: #070b16;
+  --sidebar-foreground: #c7d0de;
+  --sidebar-muted: #7d8aa0;
+  --sidebar-accent: rgb(255 255 255 / 0.06);
+  --sidebar-border: rgb(255 255 255 / 0.07);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-brand: var(--brand);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-background text-foreground antialiased; font-size: 15px; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-ring; }
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+}
+
+/* Contenido del editor TipTap (sin el plugin de tipografía). */
+.ProseMirror { min-height: 220px; padding: 1rem; outline: none; line-height: 1.65; }
+.ProseMirror > * + * { margin-top: 0.75em; }
+.ProseMirror h2 { font-size: 1.35rem; font-weight: 700; }
+.ProseMirror h3 { font-size: 1.15rem; font-weight: 700; }
+.ProseMirror h4 { font-weight: 700; }
+.ProseMirror ul { list-style: disc; padding-left: 1.5rem; }
+.ProseMirror ol { list-style: decimal; padding-left: 1.5rem; }
+.ProseMirror a { color: var(--primary); text-decoration: underline; }
+.ProseMirror img { max-width: 100%; height: auto; border-radius: 0.5rem; }
+.ProseMirror blockquote { border-left: 3px solid var(--border); padding-left: 1rem; color: var(--muted-foreground); }

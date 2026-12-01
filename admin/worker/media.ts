@@ -1,12 +1,22 @@
 // Adaptado de Ordizia_Rugby/worker/src/media.ts (upload): firmas MIME, 10 MB imágenes / 50 MB vídeo.
-// Devuelve una URL relativa /media/... (la web la sirve desde web/public/media tras publicar).
+// Devuelve una URL relativa /media/... (la web la sirve desde web/public/media tras publicar) y da de alta el archivo en la biblioteca (tabla media).
 import { MEDIA_TYPES } from '../../shared/contentContract';
 import { signatureMatches } from '../../shared/mediaSignature.mjs';
 import { fail, json } from '../../shared/http';
 
 const buckets = new Set(['news-images', 'gallery', 'logos', 'videos']);
 
-export async function upload(request: Request, media: R2Bucket, bucket: string) {
+// Nombre y medidas los envía el panel (X-File-Name codificado, X-Width/X-Height medidos en el navegador); son solo informativos.
+function fileName(request: Request, fallback: string) {
+  let name = '';
+  try { name = decodeURIComponent(request.headers.get('x-file-name') ?? ''); } catch { /* nombre no válido */ }
+  name = name.replace(/[\x00-\x1f\\/]/g, '').trim().slice(0, 200);
+  return name || fallback;
+}
+const dimension = (value: string | null) => { const n = Number(value); return value && Number.isSafeInteger(n) && n > 0 && n <= 50000 ? n : null; };
+
+export async function upload(request: Request, env: { MEDIA: R2Bucket; DB: D1Database }, bucket: string, email: string) {
+  const media = env.MEDIA;
   if (request.method !== 'POST') return fail(405, 'method');
   if (!buckets.has(bucket)) fail(400, 'invalid_bucket');
   const type = request.headers.get('content-type') || '';
@@ -33,5 +43,9 @@ export async function upload(request: Request, media: R2Bucket, bucket: string) 
   })();
   const put = media.put(path, fixed.readable, { onlyIf: { etagDoesNotMatch: '*' }, httpMetadata: { contentType: type, cacheControl: 'public, max-age=31536000, immutable' } });
   await Promise.all([pump, put]);
-  return json({ url: `/media/${path}` }, 201);
+  const name = fileName(request, path.split('/')[1]);
+  const image = type.startsWith('image/');
+  await env.DB.prepare('INSERT INTO media(key, name, type, size, width, height, created_at, created_by) VALUES(?,?,?,?,?,?,?,?)')
+    .bind(path, name, type, size, image ? dimension(request.headers.get('x-width')) : null, image ? dimension(request.headers.get('x-height')) : null, Date.now(), email).run();
+  return json({ url: `/media/${path}`, key: path }, 201);
 }

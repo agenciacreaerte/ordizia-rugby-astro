@@ -3,7 +3,7 @@
 import Icon from './Icon.astro';
 import { pagePaths } from '../../../shared/routes';
 import { safeWebUrl } from '../../../shared/safeUrls';
-import { news } from '../lib/content';
+import { mediaAlt, news } from '../lib/content';
 import { newsLanguages } from '../lib/alternates';
 import { DEFAULT_LANG, dateLocale, l10n, localePath, text, translator, type Language } from '../lib/i18n';
 
@@ -29,7 +29,7 @@ const PLACEHOLDER = '/assets/club-placeholder.svg';
         const valid = !Number.isNaN(Date.parse(item.date));
         return <article class="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 flex flex-col h-full">
           <a href={href} aria-label={title} tabindex="-1" class="relative block h-48 overflow-hidden shrink-0">
-            <img src={safeWebUrl(item.image) || PLACEHOLDER} data-fallback={PLACEHOLDER} alt={title} width="800" height="600" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+            <img src={safeWebUrl(item.image) || PLACEHOLDER} data-fallback={PLACEHOLDER} alt={mediaAlt(item.image, lang) || title} width="800" height="600" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
           </a>
           <div class="p-6 flex flex-col flex-grow">
             <div class="flex items-center text-gray-500 text-xs mb-3"><Icon name="clock" size={14} class="mr-1" />{valid && <time datetime={item.date}>{new Date(item.date).toLocaleDateString(dateLocale(lang), { timeZone: 'UTC' })}</time>}</div>

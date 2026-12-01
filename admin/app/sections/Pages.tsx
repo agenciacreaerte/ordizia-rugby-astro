@@ -1,13 +1,26 @@
 // Páginas: history, stadium, contact, membership, footer (AdminPanel.tsx 272–345, JSX 752–897), sin traducción automática.
+// #/paginas: listado. #/paginas/<slug>: edición en dos columnas. Solo las páginas actuales (sin páginas nuevas ni menú).
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { ArrowLeftIcon, FileTextIcon, Loader2Icon, PencilIcon, SaveIcon } from 'lucide-react';
 import { api, uploadNewsImage, type Lang, type Localized } from '../adminApi';
+import { PAGE_LABELS, type PageSlug } from '../../../shared/contentContract';
 import { ImageUpload } from '../ImageUpload';
-import { LanguageTabs } from '../LanguageTabs';
+import { LANG_LABELS, LanguageTabs } from '../LanguageTabs';
 import { RichTextEditor } from '../RichTextEditor';
+import { EmptyState, ErrorNotice, PageHeader } from '../components/common';
+import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Field, Input, Textarea } from '../components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
+import { href } from '../lib/router';
+import { formatDateTime } from '../lib/utils';
 import { sameText, useTask } from '../useTask';
 
-type Slug = 'history' | 'stadium' | 'membership' | 'contact' | 'footer';
-const LABELS: Record<Slug, string> = { history: 'Historia', stadium: 'Estadio', membership: 'Socios', contact: 'Contacto', footer: 'Footer' };
+type Slug = PageSlug;
+const SLUGS = Object.keys(PAGE_LABELS) as Slug[];
+const PATHS: Record<Slug, string> = { history: '/historia', stadium: '/estadio', membership: '/socios', contact: '/contacto', footer: 'Todas las páginas (pie)' };
 const L = (): Localized => ({ es: '' });
 const DEFAULTS: Record<Slug, any> = {
   history: { heroImage: '', content: L(), p1: L(), p2: L(), p3: L(), milestoneTitle: L(), milestoneDesc: L() },
@@ -31,21 +44,58 @@ function mergeContentDefaults<T>(defaults: T, content: unknown): T {
   return content as T;
 }
 
-export function Pages() {
-  const { busy, setBusy, error, setError, dirty, setDirty, run } = useTask();
-  const [slug, setSlug] = useState<Slug>('history');
-  const [data, setData] = useState<any>();
-  const [lang, setLang] = useState<Lang>('eu');
-  // Página e idioma visibles ahora: un editor que se desmonta puede emitir tarde con los de su render.
-  const visible = useRef({ slug, lang, loaded: false });
-  visible.current = { slug, lang, loaded: Boolean(data) };
-  const load = (target: Slug) => { setData(undefined); return run(async () => {
-    const [row] = await api.list<{ content: unknown }>('pages_content', `slug=eq.${target}`);
-    setData(mergeContentDefaults(structuredClone(DEFAULTS[target]), row?.content));
-  }); };
-  useEffect(() => { void load(slug); }, [slug]);
+export function Pages({ param }: { param: string }) {
+  if (SLUGS.includes(param as Slug)) return <PageEditor key={param} slug={param as Slug} />;
+  if (param) return <EmptyState icon={FileTextIcon} title="Esta página no existe" action={<Button asChild variant="outline"><a href={href('paginas')}>Volver a Páginas</a></Button>} />;
+  return <PageList />;
+}
 
-  const choose = (next: Slug) => { if (next === slug || (dirty && !confirm('Hay cambios sin guardar. ¿Descartarlos?'))) return; setDirty(false); setData(undefined); setSlug(next); }; // sin datos de la página anterior en el primer render
+function PageList() {
+  const { error, run } = useTask();
+  const [updated, setUpdated] = useState<Record<string, string>>({});
+  const load = () => run(async () => {
+    const rows = await api.list<{ slug: string; updated_at: string }>('pages_content', 'select=slug,updated_at');
+    setUpdated(Object.fromEntries(rows.map(row => [row.slug, row.updated_at])));
+  });
+  useEffect(() => { void load(); }, []);
+  return (
+    <>
+      <PageHeader title="Páginas" description="Textos de las páginas fijas de la web. El menú y las páginas nuevas no se editan desde aquí." />
+      <ErrorNotice onRetry={load}>{error}</ErrorNotice>
+      <Card>
+        <Table>
+          <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Página</TableHead><TableHead className="hidden sm:table-cell">Dirección</TableHead><TableHead className="hidden md:table-cell">Última modificación</TableHead><TableHead className="text-right">Acciones</TableHead></TableRow></TableHeader>
+          <TableBody>
+            {SLUGS.map(slug => (
+              <TableRow key={slug}>
+                <TableCell><a href={href('paginas', slug)} className="font-medium hover:underline">{PAGE_LABELS[slug]}</a></TableCell>
+                <TableCell className="hidden text-muted-foreground sm:table-cell"><code className="text-xs">{PATHS[slug]}</code></TableCell>
+                <TableCell className="hidden text-muted-foreground md:table-cell">{updated[slug] ? formatDateTime(Date.parse(updated[slug])) : '–'}</TableCell>
+                <TableCell className="text-right"><Button variant="ghost" size="icon" asChild><a href={href('paginas', slug)} aria-label={`Editar ${PAGE_LABELS[slug]}`}><PencilIcon /></a></Button></TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
+    </>
+  );
+}
+
+function PageEditor({ slug }: { slug: Slug }) {
+  const { busy, setBusy, error, setError, dirty, setDirty, run } = useTask();
+  const [data, setData] = useState<any>();
+  const [updatedAt, setUpdatedAt] = useState('');
+  const [lang, setLang] = useState<Lang>('eu');
+  // Idioma visible ahora: un editor que se desmonta puede emitir tarde con el de su render.
+  const visible = useRef({ lang, loaded: false });
+  visible.current = { lang, loaded: Boolean(data) };
+  const load = () => run(async () => {
+    const [row] = await api.list<{ content: unknown; updated_at: string }>('pages_content', `slug=eq.${slug}`);
+    setData(mergeContentDefaults(structuredClone(DEFAULTS[slug]), row?.content));
+    setUpdatedAt(row?.updated_at ?? '');
+  });
+  useEffect(() => { void load(); }, []);
+
   const set = (path: string[], value: unknown) => {
     setData((previous: any) => {
       if (!previous) return previous;
@@ -59,56 +109,84 @@ export function Pages() {
   // El editor puede emitir el mismo HTML al montarse: solo cuenta como cambio si el texto es distinto.
   const setText = (path: string[], value: string) => {
     const now = visible.current;
-    if (now.slug !== slug || now.lang !== lang || !now.loaded || sameText(value, text(path))) return;
+    if (now.lang !== lang || !now.loaded || sameText(value, text(path))) return;
     set([...path, lang], value);
   };
-  const save = async () => {
+  const save = async (event?: React.FormEvent) => {
+    event?.preventDefault();
     if (slug === 'membership' && ['friendPrice', 'generalPrice', 'youthPrice'].some(key => !Number.isFinite(data[key]) || data[key] < 0)) { setError('Los precios deben ser números válidos mayores o iguales a cero.'); return; }
-    if (await run(() => api.upsert('pages_content', { slug, content: data, updated_at: new Date().toISOString() }))) setDirty(false);
+    const now = new Date().toISOString();
+    if (await run(() => api.upsert('pages_content', { slug, content: data, updated_at: now }))) { setDirty(false); setUpdatedAt(now); toast.success('Página guardada', { description: 'Se verá en la web cuando pulses Publicar.' }); }
   };
 
-  const area = (path: string[], label: string, rows = 3) => <label>{label} ({lang.toUpperCase()})<textarea rows={rows} value={text(path)} onChange={e => setText(path, e.target.value)} /></label>;
-  const line = (path: string[], label: string) => <label>{label} ({lang.toUpperCase()})<input value={text(path)} onChange={e => setText(path, e.target.value)} /></label>;
-  const plain = (path: string[], label: string, type = 'text') => <label>{label}<input type={type} value={path.reduce((node, key) => node?.[key], data) ?? ''} onChange={e => set(path, e.target.value)} /></label>;
-  const price = (key: string, label: string) => <label>{label} (€)<input type="number" min="0" step="0.01" value={data[key]} onChange={e => set([key], Number(e.target.value))} /></label>;
+  const label = (name: string) => `${name} (${LANG_LABELS[lang]})`;
+  const area = (path: string[], name: string, rows = 3) => <Field label={label(name)}><Textarea rows={rows} value={text(path)} onChange={e => setText(path, e.target.value)} /></Field>;
+  const line = (path: string[], name: string) => <Field label={label(name)}><Input value={text(path)} onChange={e => setText(path, e.target.value)} /></Field>;
+  const plain = (path: string[], name: string, type = 'text') => <Field label={name}><Input type={type} value={path.reduce((node, key) => node?.[key], data) ?? ''} onChange={e => set(path, e.target.value)} /></Field>;
+  const price = (key: string, name: string) => <Field label={`${name} (€)`}><Input type="number" min="0" step="0.01" value={data[key]} onChange={e => set([key], Number(e.target.value))} /></Field>;
+  const hasHero = slug === 'history' || slug === 'stadium';
 
   return (
-    <section>
-      <h2>Páginas</h2>
-      <div className="tabs">{(Object.keys(LABELS) as Slug[]).map(key => <button key={key} type="button" className={slug === key ? 'active' : ''} disabled={busy} onClick={() => choose(key)}>{LABELS[key]}</button>)}</div>
-      {error && <p role="alert" className="error">{error} {!data && <button type="button" onClick={() => load(slug)}>Reintentar carga</button>}</p>}
+    <form onSubmit={save}>
+      <PageHeader
+        back={<a href={href('paginas')} className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeftIcon className="size-4" />Páginas</a>}
+        title={PAGE_LABELS[slug]}
+        description={<>En la web: <code className="text-xs">{PATHS[slug]}</code></>}
+        actions={dirty ? <Badge variant="warning" role="status">Cambios sin guardar</Badge> : null}
+      />
+      <ErrorNotice onRetry={!data ? load : undefined}>{error}</ErrorNotice>
+      {!data && !error && <p className="text-sm text-muted-foreground">Cargando…</p>}
       {data && (
-        <div className="card">
-          <fieldset disabled={busy}>
-            <LanguageTabs value={lang} onChange={setLang} />
-            {dirty && <p role="status" className="pending">Cambios sin guardar</p>}
-            {(slug === 'history' || slug === 'stadium') && <>
-              <ImageUpload label="Imagen de cabecera" bucket="news-images" value={data.heroImage} onChange={url => set(['heroImage'], url)} onBusy={setBusy} />
-              <span className="label">Contenido ({lang.toUpperCase()})</span>
-              <RichTextEditor key={slug + ':' + lang} label={`Contenido de ${LABELS[slug]}`} value={text(['content'])} disabled={busy} uploadImage={uploadNewsImage} onUploadStateChange={setBusy} onChange={value => setText(['content'], value)} />
-              <details><summary>{slug === 'history' ? 'Párrafos y hito' : 'Párrafos y cómo llegar'}</summary>
-                {area(['p1'], 'Párrafo 1', 4)}{area(['p2'], 'Párrafo 2', 4)}{area(['p3'], 'Párrafo 3', 4)}
-                {slug === 'history' ? <>{line(['milestoneTitle'], 'Título del hito')}{line(['milestoneDesc'], 'Descripción del hito')}</> : line(['howToGet'], 'Cómo llegar (descripción breve)')}
-              </details>
-            </>}
-            {slug === 'membership' && <>
-              <div className="grid3">{price('friendPrice', 'Amigo')}{price('generalPrice', 'General')}{price('youthPrice', 'Joven')}</div>
-              {area(['description'], 'Descripción de la campaña')}{area(['notice'], 'Aviso de domiciliación', 2)}
-            </>}
-            {slug === 'contact' && <>
-              {area(['address'], 'Dirección completa')}{line(['schedule'], 'Horario de atención')}
-              {plain(['phone'], 'Teléfono', 'tel')}{plain(['emailGeneral'], 'Email general', 'email')}{plain(['emailPress'], 'Email de prensa', 'email')}
-            </>}
-            {slug === 'footer' && <>
-              {area(['description'], 'Descripción breve del club')}{line(['contact', 'address'], 'Dirección')}
-              {plain(['contact', 'phone'], 'Teléfono')}{plain(['contact', 'email'], 'Email')}
-              <h3>Redes sociales (URLs)</h3>
-              {plain(['social', 'facebook'], 'Facebook', 'url')}{plain(['social', 'twitter'], 'Twitter / X', 'url')}{plain(['social', 'instagram'], 'Instagram', 'url')}
-            </>}
-            <button type="button" className="button" onClick={save}>Guardar cambios</button>
-          </fieldset>
-        </div>
+        <fieldset disabled={busy} className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <Card>
+            <CardContent className="grid gap-4 p-5">
+              <LanguageTabs value={lang} onChange={setLang} />
+              {hasHero && <>
+                <div className="grid gap-1.5">
+                  <span className="text-sm font-medium">{label('Contenido')}</span>
+                  <div className="overflow-hidden rounded-md border border-input bg-card">
+                    <RichTextEditor key={slug + ':' + lang} label={`Contenido de ${PAGE_LABELS[slug]}`} value={text(['content'])} disabled={busy} uploadImage={uploadNewsImage} onUploadStateChange={setBusy} onChange={value => setText(['content'], value)} />
+                  </div>
+                </div>
+                <details className="rounded-lg border p-4 [&_summary]:cursor-pointer">
+                  <summary className="text-sm font-medium">{slug === 'history' ? 'Párrafos y hito' : 'Párrafos y cómo llegar'}</summary>
+                  <div className="mt-4 grid gap-4">
+                    {area(['p1'], 'Párrafo 1', 4)}{area(['p2'], 'Párrafo 2', 4)}{area(['p3'], 'Párrafo 3', 4)}
+                    {slug === 'history' ? <>{line(['milestoneTitle'], 'Título del hito')}{line(['milestoneDesc'], 'Descripción del hito')}</> : line(['howToGet'], 'Cómo llegar (descripción breve)')}
+                  </div>
+                </details>
+              </>}
+              {slug === 'membership' && <>
+                <div className="grid gap-4 sm:grid-cols-3">{price('friendPrice', 'Amigo')}{price('generalPrice', 'General')}{price('youthPrice', 'Joven')}</div>
+                {area(['description'], 'Descripción de la campaña')}{area(['notice'], 'Aviso de domiciliación', 2)}
+              </>}
+              {slug === 'contact' && <>
+                {area(['address'], 'Dirección completa')}{line(['schedule'], 'Horario de atención')}
+                <div className="grid gap-4 sm:grid-cols-3">{plain(['phone'], 'Teléfono', 'tel')}{plain(['emailGeneral'], 'Email general', 'email')}{plain(['emailPress'], 'Email de prensa', 'email')}</div>
+              </>}
+              {slug === 'footer' && <>
+                {area(['description'], 'Descripción breve del club')}{line(['contact', 'address'], 'Dirección')}
+                <div className="grid gap-4 sm:grid-cols-2">{plain(['contact', 'phone'], 'Teléfono')}{plain(['contact', 'email'], 'Email')}</div>
+                <h3 className="pt-2 font-semibold">Redes sociales (direcciones web)</h3>
+                <div className="grid gap-4 sm:grid-cols-3">{plain(['social', 'facebook'], 'Facebook', 'url')}{plain(['social', 'twitter'], 'Twitter / X', 'url')}{plain(['social', 'instagram'], 'Instagram', 'url')}</div>
+              </>}
+            </CardContent>
+          </Card>
+          <div className="grid content-start gap-4">
+            <Card>
+              <CardHeader><CardTitle>Guardar</CardTitle></CardHeader>
+              <CardContent className="grid gap-3">
+                <p className="text-xs text-muted-foreground">{updatedAt ? `Última modificación: ${formatDateTime(Date.parse(updatedAt))}.` : 'Sin cambios guardados todavía.'} Se verá en la web cuando pulses <strong>Publicar</strong>.</p>
+                <Button type="submit" className="w-full">{busy ? <Loader2Icon className="animate-spin" /> : <SaveIcon />}Guardar cambios</Button>
+              </CardContent>
+            </Card>
+            {hasHero && <Card>
+              <CardHeader><CardTitle>Imagen de cabecera</CardTitle></CardHeader>
+              <CardContent><ImageUpload label="Imagen de cabecera" bucket="news-images" value={data.heroImage} onChange={url => set(['heroImage'], url)} onBusy={setBusy} /></CardContent>
+            </Card>}
+          </div>
+        </fieldset>
       )}
-    </section>
+    </form>
   );
 }

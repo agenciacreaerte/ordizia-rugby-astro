@@ -35,8 +35,8 @@ El español sigue en la raíz con las URLs actuales; `src/pages/[lang]/` genera 
 ## Importar el contenido de Supabase (local)
 
 ```
-npm run db:import       # prepara .import/content.sql, aplica migraciones, importa en la D1 local y sube los objetos al R2 local
-npm run db:verify       # recuentos, ajustes, 0 URLs antiguas y SHA-256 de cada objeto servido por /media (arranca api si hace falta)
+npm run db:import       # prepara .import/content.sql, aplica migraciones, importa en la D1 local, sube los objetos al R2 local y los da de alta en media
+npm run db:verify       # recuentos, ajustes, 0 URLs antiguas, una fila de media por objeto y SHA-256 de cada objeto servido por /media (arranca api si hace falta)
 ```
 
 Entrada: la carpeta `prepared` del volcado (`content.sql`, `expected-rows.json`, `manifest.json`, `objects/`), por defecto `../Ordizia_Rugby/artifacts/migration/prepared`; se cambia con `ORDIZIA_PREPARED=<carpeta>`. Los datos no se copian al repo (`.import/` está en `.gitignore`).
@@ -51,7 +51,7 @@ npm run dev:admin       # 8788: panel (modo de desarrollo de Access: ACCESS_DEV_
 npm run publish:local   # fetch-content + build de web (con check-dist) + astro preview
 ```
 
-SPA React en `admin/app/` con enrutado por hash (`#/noticias`) y una sección por archivo en `sections/`: Inicio, Noticias, Páginas, Galería, Instagram, Patrocinadores y Config. Piezas compartidas: `adminApi.ts`, `ImageUpload.tsx`, `LanguageTabs.tsx`, `useUnsavedGuard.ts`, `useTask.ts` y `RichTextEditor.tsx` (copiado del proyecto actual; solo cambian los imports: iconos SVG en línea de `icons.tsx` en vez de `lucide-react`). Sin login, usuarios, SMTP ni traducción automática. Las versiones de tiptap se fijan a 3.31.3 con `overrides` en el `package.json` raíz.
+SPA React en `admin/app/` con enrutado por hash (`#/noticias`) y una sección por archivo en `sections/` (interfaz rehecha en L8, ver abajo). Piezas compartidas: `adminApi.ts`, `ImageUpload.tsx`, `LanguageTabs.tsx`, `useUnsavedGuard.ts`, `useTask.ts` y `RichTextEditor.tsx` (copiado del proyecto actual con iconos de `lucide-react` y colores del tema del panel). Sin login, usuarios, SMTP ni traducción automática. Las versiones de tiptap se fijan a 3.31.3 con `overrides` en el `package.json` raíz.
 
 Worker `admin` (todo pasa por `requireAccess`; los métodos distintos de GET exigen además `Origin` igual al del panel):
 - `/api/admin/content/:table`: lectura y escritura con la validación de `checkedRow` y las tablas y campos de `shared/contentContract.ts`. Cada escritura incrementa `content_revision` en el mismo `batch` (un PATCH/DELETE que no encuentra la fila no la incrementa).
@@ -78,3 +78,13 @@ Recorrido verificado (capturas en `docs/capturas-l6/`): contacto desde la web lo
 - **`.htaccess`**: `web/scripts/build-htaccess.mjs` se ejecuta en `npm run build -w web` y escribe `web/dist/.htaccess`. Variables: `PUBLIC_API_ORIGIN` (CSP `connect-src`) y `ADMIN_URL` (destino 302 de `/admin` y `/?page=admin`); por defecto, los de local (en C1 se fijan los reales). Incluye 404 real, cabeceras de seguridad, cachés (`sw.js` sin caché, HTML con revalidación, `/_astro` y `/media` inmutables), dominio canónico (301) y la barra final: por defecto, reescritura interna de `/ruta` a `ruta/index.html`; la variante con `DirectorySlash Off` queda comentada para decidir en F8 con `curl -I`.
 
 Verificado (capturas y salida en `docs/capturas-l7/`): con el panel y `/en-directo` abiertos, el cambio de URL en Config llegó a la página en ~30 s sin publicar. El kill-switch se probó en Chrome headless local (CDP, perfil temporal): el `sw.js` antiguo registrado con cachés `ore-pwa-*`, después el kill-switch y recarga → `getRegistrations()` = `[]` y sin cachés. El navegador integrado de la app no permite registrar service workers.
+
+## Panel tipo CMS (L8)
+
+- **Interfaz**: Tailwind 4 (`@tailwindcss/vite`, solo en `admin`; `web` sigue con Tailwind 3) y componentes de shadcn/ui copiados en `admin/app/components/ui/` (Radix Dialog, AlertDialog, Tabs, DropdownMenu y Slot; `cmdk`, `sonner`, `lucide-react`). Barra lateral agrupada (cajón en el móvil), barra superior con búsqueda, «Cambios sin publicar» y **Publicar**, tema claro/oscuro/sistema. Rutas: `#/escritorio`, `#/noticias[/<id>|/nueva]`, `#/paginas[/<slug>]`, `#/biblioteca[/<clave>]`, `#/galeria`, `#/instagram`, `#/patrocinadores`, `#/solicitudes[/<id>]` y `#/ajustes` (`#/inicio` y `#/config` siguen valiendo). Los diálogos atrapan el foco, se cierran con Esc y devuelven el foco al botón que los abrió.
+- **Escritorio**: `GET /api/admin/dashboard` (recuentos directos de D1, últimas noticias, solicitudes nuevas y estado de publicación). Borradores y avisos SEO quedan para L9.
+- **Búsqueda (Ctrl+K)**: `GET /api/admin/search?q=` sin mayúsculas ni tildes, desde 2 letras: noticias (título y resumen en ES/EU/EN), páginas, archivos (nombre y alt) y solicitudes (nombre y email).
+- **Biblioteca**: tabla `media` (`migrations/0002_media.sql`: clave de R2, nombre, tipo, tamaño, ancho, alto, alt ES/EU/EN, fecha y autor). `scripts/register-media.mjs` da de alta lo que hay en el R2 local (idempotente; lo llama `db:import`) y cada subida del panel crea su fila. `GET /api/admin/media` incluye «Usado en» (busca `/media/<clave>` en noticias, páginas, patrocinadores, galería y ajustes); `PATCH|DELETE /api/admin/media/item?key=` guarda el alt o borra (409 `in_use` si se usa). `ImageUpload` es «Elegir de la biblioteca o subir».
+- **Export**: `mediaAlt` con el alt por URL; la imagen destacada de las noticias usa el alt del idioma de la página y, si falta, el título (como antes).
+
+Verificado (capturas a 1440 y 390 px, claro y oscuro, en `docs/capturas-l8/`): la búsqueda encuentra una noticia por su título en EU; la biblioteca muestra 90/90, guarda el alt (solo con teclado) y su «Usado en» coincide con el contenido (47 en uso, 0 diferencias); un archivo en uso no se puede borrar (409); las cifras del escritorio coinciden con D1; con un alt de prueba `web/dist` solo cambió ese alt en 6 HTML y, tras borrarlo, quedó idéntico al de antes. Los datos de prueba se borraron (`db:verify` OK).

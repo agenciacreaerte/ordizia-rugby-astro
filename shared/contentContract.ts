@@ -18,6 +18,9 @@ export const TABLES = {
   app_settings: { key: 'key', fields: ['key','value'], json: [], required: ['key'] },
 } as const;
 export type ContentTable = keyof typeof TABLES;
+/** Páginas editables (pages_content.slug) y su nombre en el panel. */
+export const PAGE_LABELS = { history: 'Historia', stadium: 'Estadio', membership: 'Socios', contact: 'Contacto', footer: 'Pie de página' } as const;
+export type PageSlug = keyof typeof PAGE_LABELS;
 export const MEDIA_TYPES = {
   'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif',
   'video/mp4': 'mp4', 'video/webm': 'webm',

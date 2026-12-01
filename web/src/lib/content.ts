@@ -14,6 +14,7 @@ interface Export {
   schemaVersion: 1;
   tables: { news: NewsItem[]; sponsors: Sponsor[]; instagram_posts: InstagramPost[]; gallery_categories: GalleryCategory[]; photos: Photo[]; hero: Hero[]; pages_content: { slug: string; content: Record<string, any> }[] };
   settings: Record<string, string>;
+  mediaAlt?: Record<string, Localized>;
 }
 
 function load(): Export {
@@ -34,6 +35,8 @@ export const categories = [...data.tables.gallery_categories].sort((a, b) => byD
 export const photos = [...data.tables.photos].sort((a, b) => byDateDesc(a.created_at, b.created_at));
 export const hero: Hero | null = data.tables.hero[0] ?? null;
 export const settings = data.settings;
+/** Texto alternativo de la biblioteca de medios (L8) para una URL /media/..., en ese idioma; vacío si no lo hay. */
+export const mediaAlt = (url: string | null, lang: string) => (url && data.mediaAlt?.[url]?.[lang]?.trim()) || '';
 export const pageContent = (slug: string): Record<string, any> | null => data.tables.pages_content.find(page => page.slug === slug)?.content ?? null;
 export const siteSettings = {
   site_title_default: settings.site_title_default ?? '',

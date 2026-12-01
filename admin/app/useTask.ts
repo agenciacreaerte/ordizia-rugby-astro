@@ -20,5 +20,7 @@ export function useTask() {
 /** Confirmación antes de sustituir un formulario con cambios (canReplaceDraft del panel antiguo). */
 export const canReplace = (dirty: boolean) => !dirty || confirm('Hay cambios sin guardar en este formulario. ¿Descartarlos y editar otro elemento?');
 
+// Un editor vacío emite <p></p>: tampoco es un cambio si el texto guardado está vacío.
+const blank = (html: string) => !html.replace(/<p>(\s|<br\s*\/?>)*<\/p>/g, '').trim();
 /** RichTextEditor reemite el contenido saneado al montarse (p. ej. &nbsp; → U+00A0): no es un cambio. */
-export const sameText = (value: string, current: string) => value === current || value === sanitizeArticleHtml(current);
+export const sameText = (value: string, current: string) => value === current || value === sanitizeArticleHtml(current) || (blank(value) && blank(current));

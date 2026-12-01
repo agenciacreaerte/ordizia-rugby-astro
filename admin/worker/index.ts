@@ -5,6 +5,8 @@ import { content } from './content';
 import { upload } from './media';
 import { publish, status, type PublishEnv } from './publish';
 import { handleRequest, listRequests } from './requests';
+import { listMedia, mediaItem } from './library';
+import { dashboard, search } from './search';
 
 export interface Env extends AccessEnv, PublishEnv { DB: D1Database; MEDIA: R2Bucket; ASSETS: Fetcher }
 
@@ -25,13 +27,17 @@ export default {
       if (path === '/api/admin/me' && request.method === 'GET') return json({ email });
       if (path === '/api/admin/status' && request.method === 'GET') return await status(env);
       if (path === '/api/admin/publish' && request.method === 'POST') return await publish(env, email);
+      if (path === '/api/admin/dashboard' && request.method === 'GET') return await dashboard(env);
+      if (path === '/api/admin/search' && request.method === 'GET') return await search(request, env.DB);
+      if (path === '/api/admin/media' && request.method === 'GET') return await listMedia(env.DB);
+      if (path === '/api/admin/media/item') return await mediaItem(request, env);
       if (path === '/api/admin/requests' && request.method === 'GET') return await listRequests(request, env.DB);
       const requestMatch = /^\/api\/admin\/requests\/([a-f0-9-]{36})$/i.exec(path);
       if (requestMatch) return await handleRequest(request, env.DB, requestMatch[1], email);
       const contentMatch = /^\/api\/admin\/content\/([a-z_]+)$/.exec(path);
       if (contentMatch) return await content(request, env.DB, contentMatch[1]);
       const mediaMatch = /^\/api\/admin\/media\/([a-z-]+)$/.exec(path);
-      if (mediaMatch) return await upload(request, env.MEDIA, mediaMatch[1]);
+      if (mediaMatch) return await upload(request, env, mediaMatch[1], email);
       return fail(404, 'not_found');
     } catch (error) {
       const status = error instanceof ApiError ? error.status : 503;

@@ -1,5 +1,6 @@
 // GET /api/export: contenido público para el build de la web (plan §1). Solo lectura.
-// Tablas y campos de shared/contentContract.ts; ajustes solo de PUBLIC_SETTING_KEYS; claves de R2 para copiar /media.
+// Tablas y campos de shared/contentContract.ts; ajustes solo de PUBLIC_SETTING_KEYS; claves de R2 para copiar /media;
+// mediaAlt: texto alternativo de la biblioteca (tabla media) por URL /media/<clave>, solo de los archivos que lo tienen.
 import { json } from '../../shared/http';
 import { PUBLIC_SETTING_KEYS, TABLES, type ContentTable } from '../../shared/contentContract';
 import type { Env } from './index';
@@ -36,5 +37,7 @@ export async function exportContent(env: Env): Promise<Response> {
   const placeholders = PUBLIC_SETTING_KEYS.map(() => '?').join(', ');
   const { results } = await env.DB.prepare(`SELECT key, value FROM app_settings WHERE key IN (${placeholders})`).bind(...PUBLIC_SETTING_KEYS).all<{ key: string; value: string | null }>();
   const settings = Object.fromEntries(results.map(row => [row.key, row.value ?? '']));
-  return json({ schemaVersion: 1, exportedAt: new Date().toISOString(), tables, settings, media: await mediaKeys(env.MEDIA) });
+  const alts = await env.DB.prepare("SELECT key, alt FROM media WHERE alt<>'{}' ORDER BY key").all<{ key: string; alt: string }>();
+  const mediaAlt = Object.fromEntries(alts.results.map(row => [`/media/${row.key}`, JSON.parse(row.alt) as Record<string, string>]));
+  return json({ schemaVersion: 1, exportedAt: new Date().toISOString(), tables, settings, media: await mediaKeys(env.MEDIA), mediaAlt });
 }

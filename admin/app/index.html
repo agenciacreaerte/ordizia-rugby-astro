@@ -3,7 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/club-mark.svg" type="image/svg+xml" />
     <title>Panel · Ordizia Rugby</title>
+    <script>
+      // Tema antes de pintar (evita el parpadeo): claro, oscuro o el del sistema.
+      try { var t = localStorage.getItem('ore-admin-theme'); if (t === 'dark' || ((!t || t === 'system') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
