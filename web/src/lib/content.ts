@@ -15,7 +15,10 @@ interface Export {
   tables: { news: NewsItem[]; sponsors: Sponsor[]; instagram_posts: InstagramPost[]; gallery_categories: GalleryCategory[]; photos: Photo[]; hero: Hero[]; pages_content: { slug: string; content: Record<string, any> }[] };
   settings: Record<string, string>;
   mediaAlt?: Record<string, Localized>;
+  seo?: Record<'news' | 'page', Record<string, Record<string, SeoEntry>>>;
 }
+/** Datos SEO del panel (L9) para una noticia o página fija en un idioma. */
+export interface SeoEntry { title?: string; description?: string; image?: string; noindex?: boolean }
 
 function load(): Export {
   const file = resolve(process.cwd(), '.content/content.json');
@@ -37,6 +40,8 @@ export const hero: Hero | null = data.tables.hero[0] ?? null;
 export const settings = data.settings;
 /** Texto alternativo de la biblioteca de medios (L8) para una URL /media/..., en ese idioma; vacío si no lo hay. */
 export const mediaAlt = (url: string | null, lang: string) => (url && data.mediaAlt?.[url]?.[lang]?.trim()) || '';
+/** SEO del panel (L9): type 'page' con la clave de shared/routes.ts (HOME…) o 'news' con el id; null si no hay datos. */
+export const seoOf = (type: 'news' | 'page', id: string | number, lang: string): SeoEntry | null => data.seo?.[type]?.[String(id)]?.[lang] ?? null;
 export const pageContent = (slug: string): Record<string, any> | null => data.tables.pages_content.find(page => page.slug === slug)?.content ?? null;
 export const siteSettings = {
   site_title_default: settings.site_title_default ?? '',

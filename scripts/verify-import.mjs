@@ -3,6 +3,7 @@
 // - Recuentos y ajustes de la D1 frente a expected-rows.json.
 // - 0 URLs de supabase.co, workers.dev o cloudinary en la D1.
 // - La tabla media (biblioteca del panel) tiene una fila por objeto, con su tipo y tamaño.
+// - L9: las noticias importadas están publicadas y fuera de la papelera; revisions (≤ 20 por elemento) y seo existen y son válidas.
 // - Los objetos descargados por /media del wrangler dev de api (lo arranca si no está en marcha) tienen el SHA-256 de los archivos.
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -61,7 +62,19 @@ for (const object of manifest.objects) {
 }
 if (Object.keys(library).length !== manifest.objects.length) errors.push(`media: ${Object.keys(library).length} filas, se esperaban ${manifest.objects.length}`);
 
-// 5. Objetos por /media.
+// 5. Borradores, papelera, revisiones y SEO (L9, migrations/0003_cms.sql).
+const importedIds = new Set(expected.news.map(row => row.id));
+const newsState = { published: 0, draft: 0, trashed: 0 };
+for (const row of query('SELECT id, status, deleted_at FROM news')) {
+  if (row.deleted_at !== null) newsState.trashed++; else newsState[row.status]++;
+  if (importedIds.has(row.id) && (row.status !== 'published' || row.deleted_at !== null)) errors.push(`news ${row.id}: ${row.status}${row.deleted_at !== null ? ' en la papelera' : ''}, se esperaba publicada`);
+}
+const revisions = query("SELECT type, item_id, COUNT(*) AS n FROM revisions GROUP BY type, item_id HAVING n > 20");
+for (const row of revisions) errors.push(`revisions ${row.type}/${row.item_id}: ${row.n} versiones (máximo 20)`);
+const cms = query('SELECT (SELECT COUNT(*) FROM revisions) AS revisions, (SELECT COUNT(*) FROM seo) AS seo, (SELECT COUNT(*) FROM revisions WHERE NOT json_valid(snapshot)) AS badSnapshots')[0];
+if (cms.badSnapshots) errors.push(`revisions: ${cms.badSnapshots} instantáneas no válidas`);
+
+// 6. Objetos por /media.
 const up = () => fetch(`${BASE}/api/live`).then(r => r.ok, () => false);
 let dev = null;
 if (!(await up())) {
@@ -83,6 +96,6 @@ try {
   if (dev) process.platform === 'win32' ? execFileSync('taskkill', ['/pid', String(dev.pid), '/T', '/F'], { stdio: 'ignore' }) : dev.kill();
 }
 
-console.log(JSON.stringify({ counts, newsIds: ids, settings: `${settingsOk}/${Object.keys(settings).length}`, oldUrls, library: `${libraryOk}/${manifest.objects.length}`, media: `${mediaOk}/${manifest.objects.length}` }, null, 2));
+console.log(JSON.stringify({ counts, newsIds: ids, settings: `${settingsOk}/${Object.keys(settings).length}`, oldUrls, library: `${libraryOk}/${manifest.objects.length}`, news: newsState, revisions: cms.revisions, seo: cms.seo, media: `${mediaOk}/${manifest.objects.length}` }, null, 2));
 if (errors.length) { console.error(`FALLO (${errors.length}):\n- ${errors.join('\n- ')}`); process.exit(1); }
 console.log('OK: importación local verificada.');

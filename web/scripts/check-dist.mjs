@@ -4,12 +4,15 @@
 // L4 (idiomas): las 13 rutas existen también en /eu y /en; una noticia solo tiene /eu o /en si tiene título y contenido en ese idioma
 // (no puede haber versiones sin traducir); canonical propio de cada versión; <html lang> e inLanguage = idioma de la URL (en la raíz,
 // el del texto mostrado con el respaldo es → eu → en); hreflang (es/eu/en/x-default) exacto, recíproco y apuntando a archivos existentes.
+// L9 (SEO del panel, content.seo): el <title>, la descripción, og:title/og:description y og:image son los guardados; lo marcado noindex
+// lleva <meta name="robots" content="noindex">, sin JSON-LD, y no sale en sitemap.xml.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const web = resolve(import.meta.dirname, '..');
 const dist = resolve(web, 'dist');
 const SITE = 'https://ordiziarugby.eus';
+const PAGES = ['HOME', 'HISTORY', 'STADIUM', 'NEWS', 'LIVE', 'PHOTOS', 'SPONSORS', 'CONTACT', 'MEMBERSHIP', 'PRIVACY', 'COOKIES', 'LEGAL', 'BYLAWS']; // mismo orden que ROUTES
 const ROUTES = ['/', '/historia', '/estadio', '/noticias', '/en-directo', '/fotos', '/patrocinadores', '/contacto', '/socios', '/privacidad', '/cookies', '/aviso-legal', '/estatutos'];
 const content = JSON.parse(readFileSync(resolve(web, '.content/content.json'), 'utf8'));
 const newsItems = content.tables.news.filter(item => Number.isSafeInteger(item.id) && item.id > 0);
@@ -23,21 +26,25 @@ const loc = (path, lang) => lang === 'es' ? path : `/${lang}${path === '/' ? '' 
 const strict = (value, lang) => typeof value?.[lang] === 'string' && value[lang].trim() !== '';
 const copiesEu = (item, lang) => lang !== 'eu' && item.title[lang] === item.title.eu && item.content[lang] === item.content.eu; // copia literal del euskera ≠ traducción
 const newsLangs = item => LANGS.filter(lang => strict(item.title, lang) && strict(item.content, lang) && !copiesEu(item, lang));
-const expected = new Map(); // ruta → { lang, article, alternates }
-for (const route of ROUTES) {
+const seo = (type, id, lang) => content.seo?.[type]?.[String(id)]?.[lang] ?? null;
+const expected = new Map(); // ruta → { lang, article, alternates, seo }
+ROUTES.forEach((route, index) => {
   const alternates = { ...Object.fromEntries(LANGS.map(lang => [lang, loc(route, lang)])), 'x-default': route };
-  for (const lang of LANGS) expected.set(loc(route, lang), { lang, article: false, alternates });
-}
+  for (const lang of LANGS) expected.set(loc(route, lang), { lang, article: false, alternates, seo: seo('page', PAGES[index], lang) });
+});
 for (const item of newsItems) {
   const root = `/noticias/${item.id}`;
   const langs = newsLangs(item);
   const alternates = { ...Object.fromEntries(langs.map(lang => [lang, loc(root, lang)])), 'x-default': root };
-  expected.set(root, { lang: langs[0] ?? 'es', article: true, alternates });
-  for (const lang of langs.filter(lang => lang !== 'es')) expected.set(loc(root, lang), { lang, article: true, alternates });
+  expected.set(root, { lang: langs[0] ?? 'es', article: true, alternates, seo: seo('news', item.id, langs[0] ?? 'es') });
+  for (const lang of langs.filter(lang => lang !== 'es')) expected.set(loc(root, lang), { lang, article: true, alternates, seo: seo('news', item.id, lang) });
 }
 const foundAlternates = new Map();
+const unescape = value => value.replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, code) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#x27': "'" })[code]);
+const metaContent = (html, attribute, name) => { const match = html.match(new RegExp(`<meta ${attribute}="${name}" content="([^"]*)"`)); return match ? unescape(match[1]) : null; };
+let seoChecked = 0;
 
-function checkPage(path, { article = false, lang, alternates }) {
+function checkPage(path, { article = false, lang, alternates, seo }) {
   const file = fileFor(path);
   if (!existsSync(file)) return errors.push(`${path}: falta ${file}`);
   const html = readFileSync(file, 'utf8');
@@ -57,7 +64,8 @@ function checkPage(path, { article = false, lang, alternates }) {
   foundAlternates.set(path, found);
   if (path !== '/' && canonicals[0]?.endsWith('/')) errors.push(`${path}: canonical con barra final`);
   const schemas = [...html.matchAll(/<script id="site-structured-data" type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
-  if (schemas.length !== 1) errors.push(`${path}: ${schemas.length} bloques JSON-LD`);
+  if (seo?.noindex) { if (schemas.length) errors.push(`${path}: noindex con JSON-LD`); }
+  else if (schemas.length !== 1) errors.push(`${path}: ${schemas.length} bloques JSON-LD`);
   else {
     try {
       const data = JSON.parse(schemas[0][1]);
@@ -69,8 +77,16 @@ function checkPage(path, { article = false, lang, alternates }) {
     } catch (error) { errors.push(`${path}: JSON-LD no válido (${error.message})`); }
   }
   for (const property of ['og:title', 'og:description', 'og:url', 'og:image']) if (!new RegExp(`<meta property="${property}" content="[^"]+"`).test(html)) errors.push(`${path}: falta ${property}`);
-  if (!/<meta name="robots" content="index, follow/.test(html)) errors.push(`${path}: robots no indexable`);
+  if (seo?.noindex) { if (metaContent(html, 'name', 'robots') !== 'noindex') errors.push(`${path}: marcada noindex sin <meta name="robots" content="noindex">`); }
+  else if (!/<meta name="robots" content="index, follow/.test(html)) errors.push(`${path}: robots no indexable`);
   if (!/<title>[^<]+<\/title>/.test(html)) errors.push(`${path}: sin <title>`);
+  if (seo) {
+    seoChecked++;
+    const title = unescape(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
+    if (seo.title && (title !== seo.title || metaContent(html, 'property', 'og:title') !== seo.title)) errors.push(`${path}: <title> u og:title ≠ título SEO (${JSON.stringify(title)})`);
+    if (seo.description && (metaContent(html, 'name', 'description') !== seo.description || metaContent(html, 'property', 'og:description') !== seo.description)) errors.push(`${path}: description u og:description ≠ metadescripción SEO`);
+    if (seo.image && metaContent(html, 'property', 'og:image') !== new URL(seo.image, SITE).href) errors.push(`${path}: og:image ≠ imagen para redes del SEO`);
+  }
 }
 
 for (const [path, page] of expected) checkPage(path, page);
@@ -104,7 +120,7 @@ else {
 
 // Sitemap
 const sitemapFile = join(dist, 'sitemap.xml');
-const wanted = [...expected.keys()].map(path => `${SITE}${path}`);
+const wanted = [...expected].filter(([, page]) => !page.seo?.noindex).map(([path]) => `${SITE}${path}`);
 if (!existsSync(sitemapFile)) errors.push('Falta sitemap.xml');
 else {
   const locs = [...readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
@@ -143,4 +159,4 @@ if (errors.length) { console.error(`check-dist: ${errors.length} errores\n- ${er
 const prefixOf = path => path.match(/^\/(eu|en)(?:\/|$)/)?.[1] ?? 'es';
 const count = lang => [...expected].filter(([path]) => prefixOf(path) === lang).reduce((sum, [, page]) => { sum[page.article ? 1 : 0]++; return sum; }, [0, 0]);
 const perLang = LANGS.map(lang => { const [pages, articles] = count(lang); return `${lang === 'es' ? 'raíz (ES)' : `/${lang}`}: ${pages} rutas + ${articles} noticias`; }).join('; ');
-console.log(`check-dist OK: ${expected.size} páginas con un <h1>, canonical, lang, JSON-LD y hreflang recíproco (${perLang}); 404.html; sitemap con ${wanted.length} URLs; ${htmlFiles.length} HTML sin scripts en línea ni enlaces internos rotos.`);
+console.log(`check-dist OK: ${expected.size} páginas con un <h1>, canonical, lang, JSON-LD y hreflang recíproco (${perLang}); 404.html; sitemap con ${wanted.length} URLs (${expected.size - wanted.length} noindex fuera); SEO del panel comprobado en ${seoChecked} páginas; ${htmlFiles.length} HTML sin scripts en línea ni enlaces internos rotos.`);

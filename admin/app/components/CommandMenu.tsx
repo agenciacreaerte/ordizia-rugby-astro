@@ -46,7 +46,7 @@ export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChang
         {loading && !total && <div className="py-6 text-center text-sm text-muted-foreground">Buscando…</div>}
         {results.news.length > 0 && <CommandGroup heading="Noticias">
           {results.news.map(item => <CommandItem key={`n${item.id}`} value={`noticia-${item.id}`} onSelect={() => go('noticias', item.id)}>
-            <NewspaperIcon /><span className="flex-1 truncate">{titleFor(item)}</span><span className="text-xs text-muted-foreground">{formatDate(item.date)}</span>
+            <NewspaperIcon /><span className="flex-1 truncate">{titleFor(item)}</span><span className="text-xs text-muted-foreground">{item.trashed ? 'En la papelera · ' : item.status === 'draft' ? 'Borrador · ' : ''}{formatDate(item.date)}</span>
           </CommandItem>)}
         </CommandGroup>}
         {results.pages.length > 0 && <CommandGroup heading="Páginas">

@@ -72,13 +72,13 @@ export function Library({ param }: { param: string }) {
       <ErrorNotice onRetry={load}>{error}</ErrorNotice>
       <Card className="mb-4 flex flex-col gap-2 p-3 sm:flex-row sm:items-center">
         <SearchBox value={query} onChange={setQuery} label="Buscar por nombre o texto alternativo" />
-        <NativeSelect className="sm:w-48" aria-label="Carpeta" value={folder} onChange={e => setFolder(e.target.value)}>
+        <NativeSelect className="sm:w-auto sm:shrink-0" aria-label="Carpeta" value={folder} onChange={e => setFolder(e.target.value)}>
           <option value="all">Todas las carpetas</option>{Object.entries(FOLDERS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </NativeSelect>
-        <NativeSelect className="sm:w-40" aria-label="Uso" value={usage} onChange={e => setUsage(e.target.value as typeof usage)}>
+        <NativeSelect className="sm:w-auto sm:shrink-0" aria-label="Uso" value={usage} onChange={e => setUsage(e.target.value as typeof usage)}>
           <option value="all">En uso o no</option><option value="used">En uso</option><option value="unused">Sin usar</option>
         </NativeSelect>
-        <span className="text-sm text-muted-foreground sm:ml-auto" aria-live="polite" data-testid="media-count">{items ? `${visible.length} de ${items.length} archivos` : ''}</span>
+        <span className="text-sm whitespace-nowrap text-muted-foreground sm:ml-auto" aria-live="polite" data-testid="media-count">{items ? `${visible.length} de ${items.length} archivos` : ''}</span>
       </Card>
       {!items && !error && <p className="text-sm text-muted-foreground">Cargando…</p>}
       {items && !items.length && <EmptyState icon={ImagesIcon} title="La biblioteca está vacía" action={<Button onClick={() => fileInput.current?.click()}><UploadIcon />Subir el primer archivo</Button>} />}

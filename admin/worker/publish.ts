@@ -2,6 +2,7 @@
 // PUBLISH_MODE=local: solo registra la fila en publications y devuelve el comando a ejecutar.
 // PUBLISH_MODE=github: workflow_dispatch de publish.yml (preparado; se activa en C1 con GITHUB_REPO y GITHUB_TOKEN).
 import { fail, json } from '../../shared/http';
+import { purgeTrash } from './cms';
 
 export interface PublishEnv { DB: D1Database; PUBLISH_MODE?: string; GITHUB_REPO?: string; GITHUB_TOKEN?: string }
 
@@ -31,6 +32,7 @@ async function dispatchWorkflow(env: PublishEnv) {
 export async function publish(env: PublishEnv, email: string) {
   const mode = env.PUBLISH_MODE;
   if (mode !== 'local' && mode !== 'github') return fail(503, 'publish_disabled');
+  await purgeTrash(env.DB); // papelera de más de 30 días (L9)
   const { revision } = await revisions(env.DB);
   if (mode === 'github') await dispatchWorkflow(env);
   await env.DB.prepare('INSERT INTO publications(requested_at, requested_by, revision, target) VALUES(?,?,?,?)')

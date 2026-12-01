@@ -24,6 +24,7 @@ beforeAll(async () => {
     await env.DB.prepare(sql.match(new RegExp(`^CREATE TABLE ${table} [\\s\\S]*?\\);$`, 'm'))![0]).run();
   }
   for (const statement of readFileSync('migrations/0002_media.sql', 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean)) await env.DB.prepare(statement).run();
+  for (const statement of readFileSync('migrations/0003_cms.sql', 'utf8').replace(/--.*$/gm, '').split(/;\s*$/m).map(s => s.trim()).filter(Boolean)) await env.DB.prepare(statement).run();
   await env.DB.batch([
     env.DB.prepare('INSERT INTO content_revision VALUES(1,0)'),
     env.DB.prepare(`INSERT INTO news(id,slug,title,date,summary,content,image) VALUES(1,'a','{"es":"Victoria en casa","eu":"Garaipena etxean"}','2026-11-01','{"es":"R"}','{"es":"<p><img src=\\"/media/news-images/cuerpo.jpg\\"></p>"}','/media/news-images/portada.jpg')`),
@@ -78,7 +79,7 @@ describe('biblioteca de medios', () => {
 describe('búsqueda global', () => {
   const find = async (q: string) => (await call(`/api/admin/search?q=${encodeURIComponent(q)}`)).json() as Promise<any>;
   it('encuentra una noticia por su título en euskera, sin distinguir mayúsculas', async () => {
-    expect((await find('GARAIPENA')).news).toEqual([{ id: 1, title: 'Victoria en casa', titles: { es: 'Victoria en casa', eu: 'Garaipena etxean' }, date: '2026-11-01' }]);
+    expect((await find('GARAIPENA')).news).toEqual([{ id: 1, title: 'Victoria en casa', titles: { es: 'Victoria en casa', eu: 'Garaipena etxean' }, date: '2026-11-01', status: 'published', trashed: false }]);
   });
   it('busca en páginas, medios y solicitudes', async () => {
     expect((await find('1974')).pages).toEqual([{ slug: 'history', label: 'Historia' }]);
@@ -92,7 +93,7 @@ describe('búsqueda global', () => {
 describe('Escritorio', () => {
   it('devuelve los recuentos de D1 y lo último', async () => {
     const body = await (await call('/api/admin/dashboard')).json() as any;
-    expect(body.counts).toEqual({ news: 2, media: 5, sponsors: 1, instagram: 0, photos: 0, requests_new: 1 });
+    expect(body.counts).toEqual({ news: 2, drafts: 0, trash: 0, media: 5, sponsors: 1, instagram: 0, photos: 0, requests_new: 1 });
     expect(body.latestNews.map((n: any) => n.title)).toEqual(['Victoria en casa', 'Otra']);
     expect(body.newRequests).toMatchObject([{ name: 'Miren Zubia' }]);
     expect(body.publication).toMatchObject({ pending: true, mode: 'local' });

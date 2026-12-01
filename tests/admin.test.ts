@@ -25,6 +25,7 @@ beforeAll(async () => {
   for (const table of ['news', 'app_settings', 'content_revision', 'publications']) {
     await env.DB.prepare(sql.match(new RegExp(`^CREATE TABLE ${table} [\\s\\S]*?\\);$`, 'm'))![0]).run();
   }
+  for (const statement of readFileSync('migrations/0003_cms.sql', 'utf8').replace(/--.*$/gm, '').split(/;\s*$/m).map(s => s.trim()).filter(Boolean)) await env.DB.prepare(statement).run();
   await env.DB.prepare('INSERT INTO content_revision VALUES(1,0)').run();
 });
 afterAll(async () => proxy?.dispose());

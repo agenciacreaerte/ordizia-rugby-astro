@@ -15,7 +15,8 @@ import { pageAlternates, type Alternates } from '../lib/alternates';
 interface Props { lang: Language; contentLang?: Language; page?: Page; metadata: Metadata; image?: string | null; article?: Article; alternates?: Alternates }
 const { lang, contentLang = lang, page, metadata, image, article } = Astro.props;
 const alternates: Alternates = Astro.props.alternates ?? (page && metadata.canonical ? pageAlternates(page) : {});
-const imageUrl = new URL(safeWebUrl(image) || DEFAULT_IMAGE, SITE_URL).href;
+// Imagen para redes: la del SEO del panel (L9) o, si no, la de la página (imagen destacada).
+const imageUrl = new URL(safeWebUrl(metadata.image) || safeWebUrl(image) || DEFAULT_IMAGE, SITE_URL).href;
 const schema = structuredData(metadata, imageUrl, article, contentLang);
 const ogUrl = metadata.canonical ?? `${SITE_URL}${Astro.url.pathname.replace(/\/+$/, '') || '/'}`;
 const locale = contentLang === 'en' ? 'en_GB' : contentLang === 'eu' ? 'eu_ES' : 'es_ES';

@@ -7,6 +7,7 @@ import { publish, status, type PublishEnv } from './publish';
 import { handleRequest, listRequests } from './requests';
 import { listMedia, mediaItem } from './library';
 import { dashboard, search } from './search';
+import { emptyTrash, listRevisions, restoreRevision, seoItem, trashNews } from './cms';
 
 export interface Env extends AccessEnv, PublishEnv { DB: D1Database; MEDIA: R2Bucket; ASSETS: Fetcher }
 
@@ -35,7 +36,14 @@ export default {
       const requestMatch = /^\/api\/admin\/requests\/([a-f0-9-]{36})$/i.exec(path);
       if (requestMatch) return await handleRequest(request, env.DB, requestMatch[1], email);
       const contentMatch = /^\/api\/admin\/content\/([a-z_]+)$/.exec(path);
-      if (contentMatch) return await content(request, env.DB, contentMatch[1]);
+      if (contentMatch) return await content(request, env.DB, contentMatch[1], email);
+      const trashMatch = /^\/api\/admin\/news\/([1-9]\d{0,9})\/(trash|restore)$/.exec(path);
+      if (trashMatch && request.method === 'POST') return await trashNews(env.DB, Number(trashMatch[1]), trashMatch[2] as 'trash' | 'restore');
+      if (path === '/api/admin/trash' && request.method === 'DELETE') return await emptyTrash(env.DB);
+      if (path === '/api/admin/revisions' && request.method === 'GET') return await listRevisions(request, env.DB);
+      const revisionMatch = /^\/api\/admin\/revisions\/([1-9]\d{0,9})\/restore$/.exec(path);
+      if (revisionMatch && request.method === 'POST') return await restoreRevision(env.DB, Number(revisionMatch[1]), email);
+      if (path === '/api/admin/seo') return await seoItem(request, env.DB);
       const mediaMatch = /^\/api\/admin\/media\/([a-z-]+)$/.exec(path);
       if (mediaMatch) return await upload(request, env, mediaMatch[1], email);
       return fail(404, 'not_found');

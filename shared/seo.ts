@@ -59,7 +59,7 @@ const en: PageText = {
 
 export const pageMetadata: Record<Language, PageText> = { es, eu, en };
 
-export interface Metadata { title: string; description: string; canonical?: string; robots: string }
+export interface Metadata { title: string; description: string; canonical?: string; robots: string; image?: string }
 
 export function metadataForRoute(route: AppRoute, lang: Language = 'es'): Metadata {
     const noindex = Boolean(route.notFound);
@@ -80,6 +80,27 @@ export function applySiteSettings<T extends { title: string; description: string
         title: page === 'HOME' ? title || metadata.title : title ? metadata.title.replace(SITE_NAME, () => title) : metadata.title,
         description: page === 'HOME' ? description || metadata.description : metadata.description,
     };
+}
+
+/** Datos SEO de una noticia o página fija en un idioma (tabla seo, L9). Vacío = valor por defecto. */
+export interface SeoFields { title: string; description: string; keyphrase: string; image: string | null; noindex: boolean }
+export const ROBOTS_NOINDEX = 'noindex';
+
+/** Título y descripción por defecto de una noticia (los que salen en la web si no hay datos SEO). */
+export function newsDefaultMetadata(headline: string, summary: string, lang: Language, siteTitle = '') {
+    return {
+        title: `${headline || 'Noticia de Ordizia Rugby'} | ${siteTitle || SITE_NAME}`,
+        description: (summary || pageMetadata[lang].NEWS.description).replace(/<[^>]*>/g, '').slice(0, 300),
+    };
+}
+
+/** Aplica los datos SEO guardados sobre los de por defecto: título, descripción, imagen para redes y noindex. */
+export function withSeo(metadata: Metadata, seo?: Partial<SeoFields> | null): Metadata {
+    if (!seo) return metadata;
+    const result = { ...metadata, title: seo.title?.trim() || metadata.title, description: seo.description?.trim() || metadata.description };
+    if (seo.image?.trim()) result.image = seo.image.trim();
+    if (seo.noindex) result.robots = ROBOTS_NOINDEX;
+    return result;
 }
 
 export interface Article { headline: string; datePublished?: string }

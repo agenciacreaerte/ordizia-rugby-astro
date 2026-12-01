@@ -1,7 +1,8 @@
 // Adaptado de Ordizia_Rugby/worker/src/content.ts: misma validación (checkedRow), sin Durable Object.
 // Cada escritura incrementa content_revision en el mismo batch (plan §3): así se sabe si hay cambios sin publicar.
-import { TABLES, PUBLIC_SETTING_KEYS, type ContentTable } from '../../shared/contentContract';
+import { TABLES, PUBLIC_SETTING_KEYS, NEWS_STATUS, type ContentTable } from '../../shared/contentContract';
 import { bodyJSON, fail, json } from '../../shared/http';
+import { baselineStatement, purgeTrash, revisionStatements } from './cms';
 
 const publicKeys = new Set<string>(PUBLIC_SETTING_KEYS);
 const isTable = (table: string): table is ContentTable => Object.hasOwn(TABLES, table);
@@ -36,6 +37,7 @@ export function checkedRow(table: ContentTable, value: unknown, insert: boolean)
     row[key] = val as string | null;
   }
   if (table === 'hero' && row.id !== undefined && row.id !== 1) fail(400, 'invalid_id');
+  if (table === 'news' && row.status !== undefined && !(NEWS_STATUS as readonly string[]).includes(String(row.status))) fail(400, 'invalid');
   if (table === 'sponsors' && row.tier !== undefined && !['main', 'partner'].includes(String(row.tier))) fail(400, 'invalid');
   if (table === 'news' && row.date !== undefined) {
     const date = String(row.date);
@@ -48,7 +50,8 @@ export function checkedRow(table: ContentTable, value: unknown, insert: boolean)
 // changes() es el número de filas del INSERT/UPDATE/DELETE anterior del batch: un PATCH o DELETE que no encuentra la fila no cuenta como cambio.
 const BUMP = 'UPDATE content_revision SET version=version+1 WHERE id=1 AND changes()>0';
 
-export async function content(request: Request, db: D1Database, tableName: string) {
+// Noticias y páginas guardan además una revisión (L9) con el autor; la papelera caducada se vacía al leer las noticias.
+export async function content(request: Request, db: D1Database, tableName: string, email = '') {
   if (!isTable(tableName)) return fail(404, 'not_found');
   const table = tableName; const schema = TABLES[table]; const fields: readonly string[] = schema.fields;
   const url = new URL(request.url);
@@ -59,6 +62,7 @@ export async function content(request: Request, db: D1Database, tableName: strin
     filters.push(`"${field}"=?`); bindings.push(value.slice(3));
   }
   if (request.method === 'GET') {
+    if (table === 'news') await purgeTrash(db);
     let projection = url.searchParams.get('select') || '*';
     if (projection !== '*' && projection.split(',').some(field => !fields.includes(field))) fail(400, 'invalid_field');
     if (projection !== '*') projection = projection.split(',').map(field => `"${field}"`).join(',');
@@ -86,8 +90,13 @@ export async function content(request: Request, db: D1Database, tableName: strin
       return db.prepare(`INSERT INTO "${table}" (${keys.map(key => `"${key}"`).join(',')}) VALUES (${keys.map(() => '?').join(',')})${conflict} RETURNING *`).bind(...Object.values(row));
     });
     statements.push(db.prepare('UPDATE content_revision SET version=version+1 WHERE id=1'));
-    const results = await db.batch<Record<string, unknown>>(statements);
-    return json(results.slice(0, inputs.length).flatMap(result => result.results.map(row => decode(table, row))), 201);
+    // last_insert_rowid() sigue siendo el de la noticia: el UPDATE anterior no inserta filas.
+    if (table === 'news') statements.push(...revisionStatements(db, 'news', 'id=last_insert_rowid()', [], email));
+    const slugs = table === 'pages_content' ? inputs.map(input => String((input as Record<string, unknown>).slug)) : [];
+    for (const slug of slugs) statements.push(...revisionStatements(db, 'page', 'slug=?', [slug], email));
+    const baselines = slugs.map(slug => baselineStatement(db, 'page', 'slug=?', [slug]));
+    const results = await db.batch<Record<string, unknown>>([...baselines, ...statements]);
+    return json(results.slice(baselines.length, baselines.length + inputs.length).flatMap(result => result.results.map(row => decode(table, row))), 201);
   }
   if (!['PATCH', 'DELETE'].includes(request.method)) fail(405, 'method');
   if (filters.length !== 1 || !url.searchParams.has(schema.key)) fail(400, 'invalid_filter');
@@ -99,7 +108,11 @@ export async function content(request: Request, db: D1Database, tableName: strin
     const keys = Object.keys(row);
     statement = db.prepare(`UPDATE "${table}" SET ${keys.map(key => `"${key}"=?`).join(',')} WHERE ${filters[0]} RETURNING *`).bind(...Object.values(row), ...bindings);
   }
-  const [result] = await db.batch<Record<string, unknown>>([statement, db.prepare(BUMP)]);
+  const kind = request.method === 'PATCH' && (table === 'news' || table === 'pages_content') ? (table === 'news' ? 'news' : 'page') : null;
+  const [result] = (await db.batch<Record<string, unknown>>([
+    ...(kind ? [baselineStatement(db, kind, filters[0], bindings)] : []), statement, db.prepare(BUMP),
+    ...(kind ? revisionStatements(db, kind, filters[0], bindings, email) : []),
+  ])).slice(kind ? 1 : 0);
   if (result.results.length !== 1) fail(404, 'not_found');
   return json(result.results.map(row => decode(table, row)));
 }

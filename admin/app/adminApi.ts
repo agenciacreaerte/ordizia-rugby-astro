@@ -77,7 +77,21 @@ export const api = {
   deleteMedia: (key: string) => request<{ deleted: string }>(`/api/admin/media/item?key=${encodeURIComponent(key)}`, { method: 'DELETE' }),
   requests: (status: 'new' | 'handled') => request<{ requests: FormRequest[]; counts: { new: number; handled: number } }>(`/api/admin/requests?status=${status}`),
   handleRequest: (id: string) => request<FormRequest>(`/api/admin/requests/${id}`, jsonInit('PATCH', { status: 'handled' })),
+  // L9: papelera, revisiones y SEO
+  trash: (id: number) => request<{ id: number; deleted_at: number }>(`/api/admin/news/${id}/trash`, { method: 'POST' }),
+  untrash: (id: number) => request<{ id: number }>(`/api/admin/news/${id}/restore`, { method: 'POST' }),
+  emptyTrash: () => request<{ deleted: number }>('/api/admin/trash', { method: 'DELETE' }),
+  revisions: (type: ItemType, id: string | number) => request<Revision[]>(`/api/admin/revisions?type=${type}&id=${encodeURIComponent(id)}`),
+  restoreRevision: (revision: number) => request<{ restored: number }>(`/api/admin/revisions/${revision}/restore`, { method: 'POST' }),
+  seo: (type: ItemType, id: string | number) => request<SeoByLang>(`/api/admin/seo?type=${type}&id=${encodeURIComponent(id)}`),
+  saveSeo: (type: ItemType, id: string | number, seo: SeoByLang) => request<SeoByLang>(`/api/admin/seo?type=${type}&id=${encodeURIComponent(id)}`, jsonInit('PUT', seo)),
 };
+
+export type ItemType = 'news' | 'page';
+export type Revision = { id: number; type: ItemType; item_id: string; snapshot: any; author: string; created_at: number };
+export type SeoFields = { title: string; description: string; keyphrase: string; image: string | null; noindex: boolean };
+export type SeoByLang = Partial<Record<Lang, SeoFields>>;
+export type SeoWarning = { type: ItemType; id: string; label: string; lang: Lang; score: 'good' | 'ok' | 'bad'; missingDescription: boolean };
 
 export type PublishStatus = { revision: number; published: number | null; pending: boolean; lastAt: number | null; lastBy: string | null; mode: string };
 export type FormRequest = {
@@ -88,12 +102,16 @@ export type Usage = { type: 'news' | 'page' | 'sponsor' | 'category' | 'photo' |
 export type MediaItem = { key: string; url: string; name: string; type: string; size: number; width: number | null; height: number | null; alt: Localized; created_at: number; created_by: string | null; usedIn: Usage[] };
 export type Dashboard = {
   publication: PublishStatus;
-  counts: { news: number; media: number; sponsors: number; instagram: number; photos: number; requests_new: number };
-  latestNews: { id: number; title: string; date: string; image: string | null }[];
+  counts: { news: number; drafts: number; trash: number; media: number; sponsors: number; instagram: number; photos: number; requests_new: number };
+  latestNews: { id: number; title: string; date: string; image: string | null; status: NewsStatus }[];
   newRequests: { id: string; kind: string; name: string; created_at: number }[];
+  drafts: { id: number; title: string; date: string }[];
+  seoWarnings: SeoWarning[];
+  seoWarningsTotal: number;
 };
+export type NewsStatus = 'draft' | 'published';
 export type SearchResults = {
-  news: { id: number; title: string; titles: Localized; date: string }[];
+  news: { id: number; title: string; titles: Localized; date: string; status: NewsStatus; trashed: boolean }[];
   pages: { slug: string; label: string }[];
   media: { key: string; name: string; type: string }[];
   requests: { id: string; kind: string; name: string; status: string; created_at: number }[];

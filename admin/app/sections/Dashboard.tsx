@@ -1,7 +1,11 @@
 // Escritorio (plan §5.1): cambios sin publicar + Publicar, solicitudes nuevas, últimas noticias y atajos.
-// Todas las cifras salen de GET /api/admin/dashboard (consultas directas a D1). Borradores y avisos SEO llegan en L9.
+// Todas las cifras salen de GET /api/admin/dashboard (consultas directas a D1). L9: borradores y avisos SEO (rojo o sin metadescripción).
 import { useEffect } from 'react';
-import { ArrowRightIcon, CircleCheckIcon, CircleDotIcon, FileClockIcon, HandshakeIcon, ImagesIcon, InboxIcon, NewspaperIcon, PlusIcon, UploadIcon } from 'lucide-react';
+import { ArrowRightIcon, CircleCheckIcon, CircleDotIcon, FileClockIcon, HandshakeIcon, ImagesIcon, InboxIcon, NewspaperIcon, PlusIcon, SearchCheckIcon, UploadIcon } from 'lucide-react';
+import { PAGE_CONTENT, PAGE_NAMES } from '../../../shared/contentContract';
+import type { Page } from '../../../shared/routes';
+import type { SeoWarning } from '../adminApi';
+import { LightDot } from '../components/SeoPanel';
 import { ErrorNotice, PageHeader } from '../components/common';
 import { LastPublication, PublishButton } from '../components/Publish';
 import { Badge } from '../components/ui/badge';
@@ -65,6 +69,7 @@ export function Dashboard() {
                   <a href={href('noticias', item.id)} className="flex items-center gap-3 rounded-md py-2.5 hover:bg-muted/60">
                     {item.image ? <img src={item.image} alt="" className="h-10 w-14 shrink-0 rounded object-cover" loading="lazy" /> : <span className="h-10 w-14 shrink-0 rounded bg-muted" />}
                     <span className="min-w-0 flex-1"><span className="line-clamp-1 text-sm font-medium">{item.title || `Noticia ${item.id}`}</span><span className="text-xs text-muted-foreground">{formatDate(item.date)}</span></span>
+                    {item.status === 'draft' && <Badge variant="warning">Borrador</Badge>}
                   </a>
                 </li>
               ))}
@@ -97,14 +102,52 @@ export function Dashboard() {
               </ul>
             </CardContent>
           </Card>
-          <Card className="border-dashed bg-transparent shadow-none">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-muted-foreground"><FileClockIcon className="size-4" />Borradores y avisos SEO</CardTitle>
-              <CardDescription>Llegarán con la próxima actualización del panel.</CardDescription>
-            </CardHeader>
-          </Card>
         </div>
+      </div>
+
+      <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="flex-row items-center justify-between">
+            <CardTitle className="flex items-center gap-2"><FileClockIcon className="size-4 text-muted-foreground" />Borradores</CardTitle>
+            {counts ? <Badge variant={counts.drafts ? 'warning' : 'muted'} data-testid="count-drafts">{counts.drafts}</Badge> : null}
+          </CardHeader>
+          <CardContent>
+            {dashboard && !dashboard.drafts.length && <p className="text-sm text-muted-foreground">No hay borradores. Los borradores no salen en la web hasta que los publicas.</p>}
+            <ul className="divide-y">
+              {dashboard?.drafts.map(item => (
+                <li key={item.id}><a href={href('noticias', item.id)} className="flex items-center justify-between gap-2 rounded-md py-2 text-sm hover:bg-muted/60">
+                  <span className="truncate font-medium">{item.title || `Noticia ${item.id}`}</span><span className="shrink-0 text-xs text-muted-foreground">{formatDate(item.date)}</span>
+                </a></li>
+              ))}
+            </ul>
+            {counts && counts.drafts > (dashboard?.drafts.length ?? 0) && <Button variant="link" size="sm" className="px-0" asChild><a href={href('noticias', 'borradores')}>Ver los {counts.drafts} borradores<ArrowRightIcon /></a></Button>}
+            {counts && counts.trash > 0 && <p className="mt-2 text-xs text-muted-foreground"><a className="underline-offset-4 hover:underline" href={href('noticias', 'papelera')}>{counts.trash === 1 ? '1 noticia' : `${counts.trash} noticias`} en la papelera</a> (se borran solas a los 30 días).</p>}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex-row items-center justify-between">
+            <CardTitle className="flex items-center gap-2"><SearchCheckIcon className="size-4 text-muted-foreground" />Avisos SEO</CardTitle>
+            {dashboard ? <Badge variant={dashboard.seoWarningsTotal ? 'default' : 'success'} data-testid="count-seo">{dashboard.seoWarningsTotal}</Badge> : null}
+          </CardHeader>
+          <CardContent>
+            {dashboard && !dashboard.seoWarnings.length && <p className="text-sm text-muted-foreground">Todo en orden: nada en rojo ni sin metadescripción.</p>}
+            {dashboard && dashboard.seoWarnings.length > 0 && <CardDescription className="mb-2">Noticias y páginas con el SEO en rojo o sin metadescripción. Ábrelas para ver qué mejorar.</CardDescription>}
+            <ul className="divide-y">
+              {dashboard?.seoWarnings.map(item => (
+                <li key={`${item.type}/${item.id}/${item.lang}`}><a href={warningHref(item)} className="flex items-center gap-2 rounded-md py-2 text-sm hover:bg-muted/60">
+                  <LightDot score={item.score} />
+                  <span className="min-w-0 flex-1 truncate font-medium">{item.type === 'page' ? PAGE_NAMES[item.id as Page] ?? item.label : item.label}</span>
+                  <Badge variant="muted">{item.lang.toUpperCase()}</Badge>
+                  <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">{item.missingDescription ? 'Sin metadescripción' : 'SEO en rojo'}</span>
+                </a></li>
+              ))}
+            </ul>
+            {dashboard && dashboard.seoWarningsTotal > dashboard.seoWarnings.length && <p className="mt-2 text-xs text-muted-foreground">Y {dashboard.seoWarningsTotal - dashboard.seoWarnings.length} más.</p>}
+          </CardContent>
+        </Card>
       </div>
     </>
   );
 }
+
+const warningHref = (item: SeoWarning) => item.type === 'news' ? href('noticias', item.id) : href('paginas', PAGE_CONTENT[item.id as Page] ?? item.id.toLowerCase());
